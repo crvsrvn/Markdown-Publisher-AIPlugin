@@ -8,8 +8,10 @@ import { measureMedia } from './media-size.mjs';
 import { renderPlantUml } from './plantuml.mjs';
 import { isVideo } from './plugins/media.mjs';
 import { escapeHtml, parseFenceInfo } from './util.mjs';
+// 版本号以插件清单为准，打包时内联进 dist
+import plugin from '../../../../.claude-plugin/plugin.json' with { type: 'json' };
 
-export const VERSION = '3.0.1';
+export const VERSION = plugin.version;
 // 生成标记：读取守卫（hooks/guard.mjs）只拦截带这个标记的 HTML
 export const GENERATOR = `Markdown-Publisher/${VERSION}`;
 
