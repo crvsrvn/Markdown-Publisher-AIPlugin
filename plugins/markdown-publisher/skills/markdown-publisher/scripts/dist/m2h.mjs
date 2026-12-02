@@ -186350,11 +186350,11 @@ function parse(file) {
   } catch (err) {
     throw new Error(`${file} \u4E0D\u662F\u5408\u6CD5\u7684 JSON\uFF1A${err.message}`);
   }
-  const feishu = config2.feishuHtml;
+  const feishu = config2.feishuHosting;
   if (feishu === void 0) return {};
-  if (typeof feishu?.enabled !== "boolean") throw new Error(`${file}\uFF1AfeishuHtml.enabled \u5E94\u4E3A true \u6216 false`);
-  if (feishu.enabled && typeof feishu.parent !== "string") throw new Error(`${file}\uFF1AfeishuHtml.parent \u5E94\u4E3A my_library \u6216\u77E5\u8BC6\u5E93\u8282\u70B9\u94FE\u63A5`);
-  return { feishuHtml: feishu };
+  if (typeof feishu?.enabled !== "boolean") throw new Error(`${file}\uFF1AfeishuHosting.enabled \u5E94\u4E3A true \u6216 false`);
+  if (feishu.enabled && typeof feishu.parent !== "string") throw new Error(`${file}\uFF1AfeishuHosting.parent \u5E94\u4E3A my_library \u6216\u77E5\u8BC6\u5E93\u8282\u70B9\u94FE\u63A5`);
+  return { feishuHosting: feishu };
 }
 function loadConfig(mdPath) {
   for (let dir = dirname(resolve(mdPath)); ; dir = dirname(dir)) {
@@ -186362,104 +186362,6 @@ function loadConfig(mdPath) {
     if (existsSync(file)) return parse(file);
     if (dirname(dir) === dir) return {};
   }
-}
-
-// src/feishu-html.mjs
-import { readFileSync as readFileSync2, rmSync, writeFileSync } from "node:fs";
-
-// src/lark.mjs
-import { spawnSync } from "node:child_process";
-var TIMEOUT_MS = 18e4;
-var COUNTED_TAGS = ["whiteboard", "table", "img", "source"];
-function lark(args, options) {
-  const { stdout, stderr, error } = spawnSync(`lark-cli ${args}`, { shell: true, encoding: "utf8", timeout: TIMEOUT_MS, ...options });
-  if (error) throw new Error(`lark-cli \u8FD0\u884C\u5931\u8D25\uFF1A${error.message}`);
-  let result = null;
-  try {
-    result = JSON.parse(stdout);
-  } catch {
-  }
-  if (!result?.ok) throw new Error(`lark-cli \u8FD4\u56DE\u5931\u8D25\uFF1A
-${(stdout + stderr).trim()}`);
-  return result.data;
-}
-function parentFlag(parent) {
-  if (parent === "my_library") return "--parent-position my_library";
-  const token = /\/(?:wiki|drive\/folder)\/(\w+)/.exec(parent)?.[1] ?? parent;
-  if (!/^\w+$/.test(token)) throw new Error(`--parent \u5E94\u4E3A my_library\uFF0C\u6216\u77E5\u8BC6\u5E93\u8282\u70B9\u3001\u6587\u4EF6\u5939\u7684\u94FE\u63A5 / token\uFF1A${parent}`);
-  return `--parent-token ${token}`;
-}
-var ENTITIES = { "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">", "&amp;": "&" };
-var segments = (xml) => xml.replace(/<whiteboard[\s\S]*?<\/whiteboard>/g, "<>").split(/<[^>]*>/).map((s) => s.replace(/&(?:quot|#39|lt|gt|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, ""));
-function missing(sent, received) {
-  const text2 = segments(received).join("");
-  const problems = [...new Set(segments(sent))].filter((s) => !text2.includes(s)).map((s) => `\u6587\u5B57\u201C${s.slice(0, 40)}\u201D`);
-  for (const tag of COUNTED_TAGS) {
-    const count = (xml) => xml.split(new RegExp(`<${tag}[ >/]`)).length - 1;
-    if (count(received) < count(sent)) problems.push(`${tag} \u5E94\u6709 ${count(sent)} \u4E2A\uFF0C\u5B9E\u9645 ${count(received)} \u4E2A`);
-  }
-  return problems;
-}
-function publish(xml, { parent, cwd }) {
-  const { document: document2, warnings: warnings2 = [] } = lark(`docs +create --as user --doc-format xml --content - ${parentFlag(parent)}`, { cwd, input: xml });
-  const back = lark(`docs +fetch --as user --doc ${document2.document_id}`, {});
-  return { url: document2.url, problems: [...warnings2, ...missing(xml, back.document.content)] };
-}
-
-// src/feishu-html.mjs
-var LINK_LABEL = "feishu-html";
-var LINK_DEF = new RegExp(`^ {0,3}\\[${LINK_LABEL}\\]:[ \\t]*<?([^\\s>]+)>?`, "mi");
-function quote(path) {
-  if (process.platform !== "win32") return `'${path.replace(/'/g, `'\\''`)}'`;
-  if (/["%]/.test(path)) throw new Error(`\u8DEF\u5F84\u542B " \u6216 %\uFF0C\u65E0\u6CD5\u4EA4\u7ED9 lark-cli\uFF1A${path}`);
-  return `"${path}"`;
-}
-var wikiToken = (link3, what) => {
-  const token = /\/wiki\/(\w+)/.exec(link3)?.[1];
-  if (!token) throw new Error(`${what}\u5E94\u4E3A\u77E5\u8BC6\u5E93\u94FE\u63A5\uFF08\u2026/wiki/<token>\uFF09\uFF1A${link3}`);
-  return token;
-};
-function destination(parent) {
-  if (parent === "my_library") return { space: lark("api GET /open-apis/wiki/v2/spaces/my_library --as user").space.space_id, flag: "" };
-  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, "feishuHtml.parent ")}`);
-  return { space: node.space_id, flag: `--target-parent-token ${node.node_token}` };
-}
-function upload(htmlPath, parent) {
-  const { space, flag } = destination(parent);
-  const { file_token, url } = lark(`drive +upload --as user --file ${quote(htmlPath)}`);
-  try {
-    const moved = lark(`wiki +move --as user --obj-type file --obj-token ${file_token} --target-space-id ${space} ${flag}`);
-    if (!moved.wiki_token) throw new Error(`\u79FB\u5165\u77E5\u8BC6\u5E93\u672A\u5B8C\u6210\uFF1A${JSON.stringify(moved)}`);
-    return `${new URL(url).origin}/wiki/${moved.wiki_token}`;
-  } catch (err) {
-    throw new Error(`${err.message}
-\u6587\u4EF6\u5DF2\u4E0A\u4F20\u5230\u4E91\u7A7A\u95F4\u6839\u76EE\u5F55\uFF0C\u4F46\u6CA1\u80FD\u79FB\u5165\u77E5\u8BC6\u5E93\uFF1A${url}`);
-  }
-}
-function overwrite(htmlPath, link3) {
-  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(link3, `[${LINK_LABEL}] `)}`);
-  if (node.obj_type !== "file") throw new Error(`[${LINK_LABEL}] \u6307\u5411\u7684\u4E0D\u662F\u6587\u4EF6\uFF08${node.obj_type}\uFF09\uFF1A${link3}`);
-  lark(`drive +upload --as user --file ${quote(htmlPath)} --file-token ${node.obj_token}`);
-}
-var OVERWRITE_HINT = `
-\u98DE\u4E66\u4E0A\u7684\u6587\u4EF6\u5DF2\u5220\u9664\u6216\u65E0\u6743\u8BBF\u95EE\u65F6\uFF0C\u5220\u6389 .md \u672B\u5C3E\u7684 [${LINK_LABEL}] \u884C\u540E\u91CD\u65B0 build\uFF0C\u4F1A\u4E0A\u4F20\u4E3A\u65B0\u6587\u4EF6`;
-function hostHtml(htmlPath, mdPath, { parent }) {
-  const md = readFileSync2(mdPath, "utf8");
-  let url = LINK_DEF.exec(md)?.[1];
-  const created = !url;
-  if (created) {
-    url = upload(htmlPath, parent);
-    const eol = md.includes("\r\n") ? "\r\n" : "\n";
-    writeFileSync(mdPath, `${md.trimEnd()}${eol}${eol}[${LINK_LABEL}]: ${url} "\u98DE\u4E66\u5728\u7EBF\u7248\uFF08\u81EA\u52A8\u7EF4\u62A4\uFF09"${eol}`);
-  } else {
-    try {
-      overwrite(htmlPath, url);
-    } catch (err) {
-      throw new Error(err.message + OVERWRITE_HINT);
-    }
-  }
-  rmSync(htmlPath);
-  return { url, created };
 }
 
 // src/feishu.mjs
@@ -193189,7 +193091,7 @@ function createMd() {
 }
 
 // src/render.mjs
-import { existsSync as existsSync3, readFileSync as readFileSync5 } from "node:fs";
+import { existsSync as existsSync3, readFileSync as readFileSync4 } from "node:fs";
 import { basename, dirname as dirname3, extname, join as join4, relative, resolve as resolve2 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
@@ -196261,8 +196163,8 @@ var {
 
 // src/media-size.mjs
 var import_jpeg_js = __toESM(require_jpeg_js(), 1);
-import { spawnSync as spawnSync2 } from "node:child_process";
-import { readFileSync as readFileSync3 } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { readFileSync as readFileSync2 } from "node:fs";
 import { inflateSync } from "node:zlib";
 var BODY_FONT_PX = 16;
 var MAX_PIXELS = 4e6;
@@ -196432,7 +196334,7 @@ function estimateFontPx(image2) {
 }
 function videoFrame(path) {
   for (const at of ["2", "0"]) {
-    const r = spawnSync2(
+    const r = spawnSync(
       "ffmpeg",
       ["-v", "error", "-ss", at, "-i", path, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
       { maxBuffer: 256 * 1024 * 1024, timeout: 2e4 }
@@ -196444,7 +196346,7 @@ function videoFrame(path) {
 function measureMedia(path, isVideo2) {
   let image2;
   try {
-    const buf = isVideo2 ? videoFrame(path) : readFileSync3(path);
+    const buf = isVideo2 ? videoFrame(path) : readFileSync2(path);
     image2 = buf && (decodePng(buf) ?? decodeJpeg(buf));
   } catch {
     return null;
@@ -196457,7 +196359,7 @@ function measureMedia(path, isVideo2) {
 
 // src/plantuml.mjs
 import { createHash } from "node:crypto";
-import { existsSync as existsSync2, mkdirSync, readFileSync as readFileSync4, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync2, mkdirSync, readFileSync as readFileSync3, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname as dirname2, join as join3 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -220631,7 +220533,7 @@ ${markOf(i)}`;
 async function renderPlantUml(source) {
   const file = join3(CACHE_DIR, hashOf(`${ENGINE}
 ${source}`) + ".svg");
-  if (existsSync2(file)) return readFileSync4(file, "utf8");
+  if (existsSync2(file)) return readFileSync3(file, "utf8");
   const engine = await loadEngine();
   const svg = await drawSvg(engine, source);
   const error = syntaxError(svg, source);
@@ -220646,7 +220548,7 @@ ${source}`) + ".svg");
   \u6539\u6CD5\uFF1A\u628A note \u79FB\u5230\u67D0\u4E2A\u5206\u652F\u7684\u52A8\u4F5C\u4E4B\u540E\uFF0C\u6216\u628A elseif \u6539\u6210\u5D4C\u5957\u7684 else + if \u2026 endif`);
   }
   mkdirSync(CACHE_DIR, { recursive: true });
-  writeFileSync2(file, svg);
+  writeFileSync(file, svg);
   return svg;
 }
 var ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
@@ -220667,7 +220569,7 @@ var ASSETS = join4(SCRIPTS, "..", "assets");
 var templateParts = null;
 function template() {
   if (templateParts) return templateParts;
-  const html = readFileSync5(join4(ASSETS, "template.html"), "utf8");
+  const html = readFileSync4(join4(ASSETS, "template.html"), "utf8");
   const pick = (re, name) => {
     const m = html.match(re);
     if (!m) throw new Error(`template.html \u91CC\u627E\u4E0D\u5230${name}`);
@@ -220678,7 +220580,7 @@ function template() {
     style: pick(/<style id="hs-style">[\s\S]*?<\/style>/, ' <style id="hs-style">'),
     top: pick(/<a class="hs-top"[\s\S]*?<\/a>/, "\u56DE\u5230\u9876\u90E8\u6309\u94AE"),
     script: pick(/<script id="hs-script">[\s\S]*?<\/script>/, ' <script id="hs-script">'),
-    presets: readFileSync5(join4(ASSETS, "presets.css"), "utf8").trim()
+    presets: readFileSync4(join4(ASSETS, "presets.css"), "utf8").trim()
   };
   return templateParts;
 }
@@ -220734,7 +220636,7 @@ function prepareMedia(tokens, env, mdPath) {
       const mime = MIME2[extname(path).slice(1).toLowerCase()];
       if (!mime) throw new Error(`\u4E0D\u652F\u6301\u5D4C\u5165\u7684\u5A92\u4F53\u7C7B\u578B\uFF1A${src}`);
       if (!cache.has(path)) {
-        const data = readFileSync5(path).toString("base64");
+        const data = readFileSync4(path).toString("base64");
         if ((total += data.length) > MAX_EMBED_CHARS) throw new Error(`\u5D4C\u5165\u7684\u56FE\u7247\u4E0E\u89C6\u9891\u8D85\u8FC7 ${MAX_EMBED_CHARS / 1e6 * 0.75} MB\uFF0C\u5355\u4E2A HTML \u653E\u4E0D\u4E0B\uFF1A${src}`);
         cache.set(path, { mime, data });
       }
@@ -220783,7 +220685,7 @@ async function renderDocument(text2, { mdPath = "doc.md", outPath = null } = {})
   const body = md.renderer.render(tokens, md.options, env);
   const h1 = tokens.find((t) => t.type === "heading_open" && t.tag === "h1");
   const title = front.title ?? tokens[tokens.indexOf(h1) + 1]?.content ?? basename(mdPath, ".md");
-  const css = front.css ? readFileSync5(resolve2(dirname3(resolve2(mdPath)), front.css), "utf8") : "";
+  const css = front.css ? readFileSync4(resolve2(dirname3(resolve2(mdPath)), front.css), "utf8") : "";
   const sourceRef = outPath ? relative(dirname3(resolve2(outPath)), resolve2(mdPath)).replace(/\\/g, "/") : basename(mdPath);
   return page({ title, toc: front.toc ?? [2, 3], body, css, source: sourceRef });
 }
@@ -221071,6 +220973,119 @@ async function renderFeishu(text2, { mdPath }) {
 ${tree(tokens).map((n) => block2(n, c)).filter(Boolean).join("\n")}
 `;
   return { xml, title, warnings: [...c.warnings] };
+}
+
+// src/feishu-hosting.mjs
+import { readFileSync as readFileSync5, rmSync, writeFileSync as writeFileSync2 } from "node:fs";
+
+// src/lark.mjs
+import { spawnSync as spawnSync2 } from "node:child_process";
+var TIMEOUT_MS = 18e4;
+var COUNTED_TAGS = ["whiteboard", "table", "img", "source"];
+function lark(args, options) {
+  const { stdout, stderr, error } = spawnSync2(`lark-cli ${args}`, { shell: true, encoding: "utf8", timeout: TIMEOUT_MS, ...options });
+  if (error) throw new Error(`lark-cli \u8FD0\u884C\u5931\u8D25\uFF1A${error.message}`);
+  let result = null;
+  try {
+    result = JSON.parse(stdout);
+  } catch {
+  }
+  if (!result?.ok) throw new Error(`lark-cli \u8FD4\u56DE\u5931\u8D25\uFF1A
+${(stdout + stderr).trim()}`);
+  return result.data;
+}
+function parentFlag(parent) {
+  if (parent === "my_library") return "--parent-position my_library";
+  const token = /\/(?:wiki|drive\/folder)\/(\w+)/.exec(parent)?.[1] ?? parent;
+  if (!/^\w+$/.test(token)) throw new Error(`--parent \u5E94\u4E3A my_library\uFF0C\u6216\u77E5\u8BC6\u5E93\u8282\u70B9\u3001\u6587\u4EF6\u5939\u7684\u94FE\u63A5 / token\uFF1A${parent}`);
+  return `--parent-token ${token}`;
+}
+var ENTITIES = { "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">", "&amp;": "&" };
+var segments = (xml) => xml.replace(/<whiteboard[\s\S]*?<\/whiteboard>/g, "<>").split(/<[^>]*>/).map((s) => s.replace(/&(?:quot|#39|lt|gt|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, ""));
+function missing(sent, received) {
+  const text2 = segments(received).join("");
+  const problems = [...new Set(segments(sent))].filter((s) => !text2.includes(s)).map((s) => `\u6587\u5B57\u201C${s.slice(0, 40)}\u201D`);
+  for (const tag of COUNTED_TAGS) {
+    const count = (xml) => xml.split(new RegExp(`<${tag}[ >/]`)).length - 1;
+    if (count(received) < count(sent)) problems.push(`${tag} \u5E94\u6709 ${count(sent)} \u4E2A\uFF0C\u5B9E\u9645 ${count(received)} \u4E2A`);
+  }
+  return problems;
+}
+function publish(xml, { parent, cwd }) {
+  const { document: document2, warnings: warnings2 = [] } = lark(`docs +create --as user --doc-format xml --content - ${parentFlag(parent)}`, { cwd, input: xml });
+  const back = lark(`docs +fetch --as user --doc ${document2.document_id}`, {});
+  return { url: document2.url, problems: [...warnings2, ...missing(xml, back.document.content)] };
+}
+
+// src/feishu-hosting.mjs
+var KINDS2 = {
+  html: { label: "feishu-html", create: "drive +upload", overwrite: "drive +upload" },
+  md: { label: "feishu-md", create: "markdown +create", overwrite: "markdown +overwrite" }
+};
+var linkDef = (label) => new RegExp(`^ {0,3}\\[${label}\\]:[ \\t]*<?([^\\s>]+)>?`, "mi");
+var ANY_LINK_DEF = /^ {0,3}\[feishu-[\w-]+\]:/;
+function quote(path) {
+  if (process.platform !== "win32") return `'${path.replace(/'/g, `'\\''`)}'`;
+  if (/["%]/.test(path)) throw new Error(`\u8DEF\u5F84\u542B " \u6216 %\uFF0C\u65E0\u6CD5\u4EA4\u7ED9 lark-cli\uFF1A${path}`);
+  return `"${path}"`;
+}
+var wikiToken = (link3, what) => {
+  const token = /\/wiki\/(\w+)/.exec(link3)?.[1];
+  if (!token) throw new Error(`${what}\u5E94\u4E3A\u77E5\u8BC6\u5E93\u94FE\u63A5\uFF08\u2026/wiki/<token>\uFF09\uFF1A${link3}`);
+  return token;
+};
+function destination(parent) {
+  if (parent === "my_library") return { space: lark("api GET /open-apis/wiki/v2/spaces/my_library --as user").space.space_id, flag: "" };
+  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, "feishuHosting.parent ")}`);
+  return { space: node.space_id, flag: `--target-parent-token ${node.node_token}` };
+}
+function createIn({ space, flag }, command, path) {
+  const { file_token, url } = lark(`${command} --as user --file ${quote(path)}`);
+  try {
+    const moved = lark(`wiki +move --as user --obj-type file --obj-token ${file_token} --target-space-id ${space} ${flag}`);
+    if (!moved.wiki_token) throw new Error(`\u79FB\u5165\u77E5\u8BC6\u5E93\u672A\u5B8C\u6210\uFF1A${JSON.stringify(moved)}`);
+    return { link: `${new URL(url).origin}/wiki/${moved.wiki_token}`, token: file_token };
+  } catch (err) {
+    throw new Error(`${err.message}
+\u6587\u4EF6\u5DF2\u4E0A\u4F20\u5230\u4E91\u7A7A\u95F4\u6839\u76EE\u5F55\uFF0C\u4F46\u6CA1\u80FD\u79FB\u5165\u77E5\u8BC6\u5E93\uFF1A${url}`);
+  }
+}
+function fileToken(link3, label) {
+  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(link3, `[${label}] `)}`);
+  if (node.obj_type !== "file") throw new Error(`[${label}] \u6307\u5411\u7684\u4E0D\u662F\u6587\u4EF6\uFF08${node.obj_type}\uFF09\uFF1A${link3}`);
+  return node.obj_token;
+}
+function appendLink(mdPath, label, link3) {
+  const body = readFileSync5(mdPath, "utf8").trimEnd();
+  const eol = body.includes("\r\n") ? "\r\n" : "\n";
+  const gap = ANY_LINK_DEF.test(body.split(/\r?\n/).pop()) ? eol : eol + eol;
+  writeFileSync2(mdPath, `${body}${gap}[${label}]: ${link3} "\u98DE\u4E66\u5728\u7EBF\u7248\uFF08\u81EA\u52A8\u7EF4\u62A4\uFF09"${eol}`);
+}
+function sync(kind, path, mdPath, dest) {
+  const { label, create: create3, overwrite } = KINDS2[kind];
+  const link3 = linkDef(label).exec(readFileSync5(mdPath, "utf8"))?.[1];
+  if (!link3) {
+    const created = createIn(dest(), create3, path);
+    appendLink(mdPath, label, created.link);
+    return { ...created, created: true };
+  }
+  try {
+    const token = fileToken(link3, label);
+    lark(`${overwrite} --as user --file ${quote(path)} --file-token ${token}`);
+    return { link: link3, token, created: false };
+  } catch (err) {
+    throw new Error(`${err.message}
+\u98DE\u4E66\u4E0A\u7684\u6587\u4EF6\u5DF2\u5220\u9664\u6216\u65E0\u6743\u8BBF\u95EE\u65F6\uFF0C\u5220\u6389 .md \u672B\u5C3E\u7684 [${label}] \u884C\u540E\u91CD\u65B0 build\uFF0C\u4F1A\u4E0A\u4F20\u4E3A\u65B0\u6587\u4EF6`);
+  }
+}
+function hostDocs(htmlPath, mdPath, { parent }) {
+  let target;
+  const dest = () => target ??= destination(parent);
+  const html = sync("html", htmlPath, mdPath, dest);
+  const md = sync("md", mdPath, mdPath, dest);
+  if (md.created) lark(`markdown +overwrite --as user --file ${quote(mdPath)} --file-token ${md.token}`);
+  rmSync(htmlPath);
+  return { html, md };
 }
 
 // src/migrate.mjs
@@ -221574,19 +221589,20 @@ async function main([command, ...args]) {
     const offline = hasFlag(args, "--offline");
     const [input] = args;
     if (!input) throw new Error(USAGE);
-    const { feishuHtml } = loadConfig(input);
+    const { feishuHosting } = loadConfig(input);
     const outPath = out ?? resolve4(input).replace(/\.md$/i, "") + ".html";
     const html = await renderDocument(readFileSync7(input, "utf8"), { mdPath: input, outPath });
     if (command === "check") return console.log(`\u53EF\u4EE5\u5BFC\u51FA\uFF1A${input}`);
     writeFileSync3(outPath, html);
     console.log(`\u5DF2\u5BFC\u51FA ${outPath}\uFF08${kb(html)}\uFF0C${GENERATOR}\uFF09`);
-    if (offline || !feishuHtml?.enabled) return;
+    if (offline || !feishuHosting?.enabled) return;
     try {
-      const { url, created } = hostHtml(outPath, input, feishuHtml);
-      return console.log(`\u5DF2${created ? "\u4E0A\u4F20" : "\u8986\u76D6"}\u5230\u98DE\u4E66 ${url}\uFF0C\u672C\u5730 HTML \u5DF2\u5220\u9664${created ? `\uFF1B\u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E` : ""}`);
+      const hosted = hostDocs(outPath, input, feishuHosting);
+      for (const [name, r] of [["HTML", hosted.html], ["Markdown", hosted.md]]) console.log(`\u5DF2${r.created ? "\u4E0A\u4F20" : "\u8986\u76D6"}\u5230\u98DE\u4E66\uFF1A${name} ${r.link}`);
+      return console.log(`\u672C\u5730 HTML \u5DF2\u5220\u9664${hosted.html.created || hosted.md.created ? `\uFF1B\u65B0\u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E` : ""}`);
     } catch (err) {
       throw new Error(`${err.message}
-\u6258\u7BA1\u5230\u98DE\u4E66\u5931\u8D25\uFF08${CONFIG_NAME} \u542F\u7528\u4E86 feishuHtml\uFF09\uFF0C\u672C\u5730 HTML \u5DF2\u4FDD\u7559\uFF1A${outPath}`);
+\u6258\u7BA1\u5230\u98DE\u4E66\u5931\u8D25\uFF08${CONFIG_NAME} \u542F\u7528\u4E86 feishuHosting\uFF09\uFF0C\u672C\u5730 HTML \u5DF2\u4FDD\u7559\uFF1A${outPath}`);
     }
   }
   if (command === "feishu") {

@@ -1,0 +1,87 @@
+// 把导出的 HTML 和源 .md 托管到飞书知识库：首次上传后在 .md 末尾写入链接定义，之后按链接原地覆盖，链接不变
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { lark } from './lark.mjs';
+
+const KINDS = {
+  html: { label: 'feishu-html', create: 'drive +upload', overwrite: 'drive +upload' },
+  md: { label: 'feishu-md', create: 'markdown +create', overwrite: 'markdown +overwrite' },
+};
+// 正文不引用的链接定义不会被渲染，写进 .md 不改变导出结果
+const linkDef = label => new RegExp(`^ {0,3}\\[${label}\\]:[ \\t]*<?([^\\s>]+)>?`, 'mi');
+const ANY_LINK_DEF = /^ {0,3}\[feishu-[\w-]+\]:/;
+
+// lark-cli 经 shell 调用：Windows 的 cmd 只认双引号，且双引号内仍会展开 %VAR%
+function quote(path) {
+  if (process.platform !== 'win32') return `'${path.replace(/'/g, `'\\''`)}'`;
+  if (/["%]/.test(path)) throw new Error(`路径含 " 或 %，无法交给 lark-cli：${path}`);
+  return `"${path}"`;
+}
+
+const wikiToken = (link, what) => {
+  const token = /\/wiki\/(\w+)/.exec(link)?.[1];
+  if (!token) throw new Error(`${what}应为知识库链接（…/wiki/<token>）：${link}`);
+  return token;
+};
+
+// 父级：my_library（个人文档库根目录）或知识库节点链接
+function destination(parent) {
+  if (parent === 'my_library') return { space: lark('api GET /open-apis/wiki/v2/spaces/my_library --as user').space.space_id, flag: '' };
+  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, 'feishuHosting.parent ')}`);
+  return { space: node.space_id, flag: `--target-parent-token ${node.node_token}` };
+}
+
+// 先上传到云空间根目录，再移入知识库
+function createIn({ space, flag }, command, path) {
+  const { file_token, url } = lark(`${command} --as user --file ${quote(path)}`);
+  try {
+    const moved = lark(`wiki +move --as user --obj-type file --obj-token ${file_token} --target-space-id ${space} ${flag}`);
+    if (!moved.wiki_token) throw new Error(`移入知识库未完成：${JSON.stringify(moved)}`);
+    return { link: `${new URL(url).origin}/wiki/${moved.wiki_token}`, token: file_token };
+  } catch (err) {
+    throw new Error(`${err.message}\n文件已上传到云空间根目录，但没能移入知识库：${url}`);
+  }
+}
+
+function fileToken(link, label) {
+  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(link, `[${label}] `)}`);
+  if (node.obj_type !== 'file') throw new Error(`[${label}] 指向的不是文件（${node.obj_type}）：${link}`);
+  return node.obj_token;
+}
+
+// 每新建一个就立即写入链接，后续步骤失败时重跑也不会重复上传
+function appendLink(mdPath, label, link) {
+  const body = readFileSync(mdPath, 'utf8').trimEnd();
+  const eol = body.includes('\r\n') ? '\r\n' : '\n';
+  const gap = ANY_LINK_DEF.test(body.split(/\r?\n/).pop()) ? eol : eol + eol;
+  writeFileSync(mdPath, `${body}${gap}[${label}]: ${link} "飞书在线版（自动维护）"${eol}`);
+}
+
+// 有链接就原地覆盖，没有就新建
+function sync(kind, path, mdPath, dest) {
+  const { label, create, overwrite } = KINDS[kind];
+  const link = linkDef(label).exec(readFileSync(mdPath, 'utf8'))?.[1];
+  if (!link) {
+    const created = createIn(dest(), create, path);
+    appendLink(mdPath, label, created.link);
+    return { ...created, created: true };
+  }
+  try {
+    const token = fileToken(link, label);
+    lark(`${overwrite} --as user --file ${quote(path)} --file-token ${token}`);
+    return { link, token, created: false };
+  } catch (err) {
+    throw new Error(`${err.message}\n飞书上的文件已删除或无权访问时，删掉 .md 末尾的 [${label}] 行后重新 build，会上传为新文件`);
+  }
+}
+
+// 成功后删除本地 HTML；失败时抛错，HTML 保留
+export function hostDocs(htmlPath, mdPath, { parent }) {
+  let target;
+  const dest = () => (target ??= destination(parent));
+  const html = sync('html', htmlPath, mdPath, dest);
+  const md = sync('md', mdPath, mdPath, dest);
+  // 新建的 .md 上传时还没有自己的链接，补传一次
+  if (md.created) lark(`markdown +overwrite --as user --file ${quote(mdPath)} --file-token ${md.token}`);
+  rmSync(htmlPath);
+  return { html, md };
+}

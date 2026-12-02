@@ -1,5 +1,5 @@
 // Markdown-Publisher 命令行
-//   build  <doc.md> [-o <out.html>] [--offline]     导出单文件 HTML（默认与 .md 同目录同名）；项目配置启用 feishuHtml 时托管到飞书，--offline 跳过
+//   build  <doc.md> [-o <out.html>] [--offline]     导出单文件 HTML（默认与 .md 同目录同名）；项目配置启用 feishuHosting 时连同 .md 托管到飞书，--offline 跳过
 //   feishu <doc.md> -o <out.xml> | --parent <父级>   导出飞书云文档 XML，或经 lark-cli 发布为新的云文档
 //   check  <doc.md>                                 只检查能否导出（语法、页内链接、PlantUML），不写文件
 //   migrate <page.html> <doc.md> [--puml-dir <目录>] 把旧版 html-style 页面转成 Markdown 正文
@@ -8,8 +8,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { CONFIG_NAME, loadConfig } from './config.mjs';
-import { hostHtml } from './feishu-html.mjs';
 import { renderFeishu } from './feishu.mjs';
+import { hostDocs } from './feishu-hosting.mjs';
 import { publish } from './lark.mjs';
 import { convert } from './migrate.mjs';
 import { renderPlantUml } from './plantuml.mjs';
@@ -44,18 +44,19 @@ async function main([command, ...args]) {
     const offline = hasFlag(args, '--offline');
     const [input] = args;
     if (!input) throw new Error(USAGE);
-    const { feishuHtml } = loadConfig(input);
+    const { feishuHosting } = loadConfig(input);
     const outPath = out ?? resolve(input).replace(/\.md$/i, '') + '.html';
     const html = await renderDocument(readFileSync(input, 'utf8'), { mdPath: input, outPath });
     if (command === 'check') return console.log(`可以导出：${input}`);
     writeFileSync(outPath, html);
     console.log(`已导出 ${outPath}（${kb(html)}，${GENERATOR}）`);
-    if (offline || !feishuHtml?.enabled) return;
+    if (offline || !feishuHosting?.enabled) return;
     try {
-      const { url, created } = hostHtml(outPath, input, feishuHtml);
-      return console.log(`已${created ? '上传' : '覆盖'}到飞书 ${url}，本地 HTML 已删除${created ? `；链接已写入 ${input} 末尾` : ''}`);
+      const hosted = hostDocs(outPath, input, feishuHosting);
+      for (const [name, r] of [['HTML', hosted.html], ['Markdown', hosted.md]]) console.log(`已${r.created ? '上传' : '覆盖'}到飞书：${name} ${r.link}`);
+      return console.log(`本地 HTML 已删除${hosted.html.created || hosted.md.created ? `；新链接已写入 ${input} 末尾` : ''}`);
     } catch (err) {
-      throw new Error(`${err.message}\n托管到飞书失败（${CONFIG_NAME} 启用了 feishuHtml），本地 HTML 已保留：${outPath}`);
+      throw new Error(`${err.message}\n托管到飞书失败（${CONFIG_NAME} 启用了 feishuHosting），本地 HTML 已保留：${outPath}`);
     }
   }
   if (command === 'feishu') {

@@ -5,7 +5,7 @@
 - Lets AI (Claude Code / Codex) read and write documents as Markdown, then export a single-file HTML for people to read once the document is final
     - AI only reads and writes Markdown, saving tokens; the HTML has a right-side outline, automatic numbering, callouts and status tags, opens with a double-click, and needs no external services
     - Can publish to a Feishu (Lark) cloud doc on request (requires the official `lark-cli`, logged in as the user), with an automatic read-back check
-    - Can host the HTML in a Feishu wiki per project: put a `markdown-publisher.json` with `{ "feishuHtml": { "enabled": true, "parent": "my_library" } }` in the project. After that, `build` uploads the HTML, deletes the local file and adds the Feishu link at the end of the `.md`. Later builds overwrite the same file, so the link stays the same. `parent` can also be a wiki node link, and `build --offline` skips the upload
+    - Can host documents in a Feishu wiki per project: put a `markdown-publisher.json` with `{ "feishuHosting": { "enabled": true, "parent": "my_library" } }` in the project. After that, `build` uploads both the HTML and the `.md`, deletes the local HTML and adds two Feishu links at the end of the `.md`. Later builds overwrite the same files, so the links stay the same. `parent` can also be a wiki node link, and `build --offline` skips the upload
     - Built-in pure-JS PlantUML engine: diagrams in documents are rendered on export, and standalone diagrams can be drawn in replies
 - Requires Node.js 18+
 

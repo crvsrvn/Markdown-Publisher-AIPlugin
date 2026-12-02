@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 
 export const CONFIG_NAME = 'markdown-publisher.json';
 
-// { feishuHtml: { enabled, parent } }：build 后把 HTML 托管到飞书，parent 为 my_library 或知识库节点链接
+// { feishuHosting: { enabled, parent } }：build 后把 HTML 和 .md 托管到飞书，parent 为 my_library 或知识库节点链接
 function parse(file) {
   let config;
   try {
@@ -12,11 +12,11 @@ function parse(file) {
   } catch (err) {
     throw new Error(`${file} 不是合法的 JSON：${err.message}`);
   }
-  const feishu = config.feishuHtml;
+  const feishu = config.feishuHosting;
   if (feishu === undefined) return {};
-  if (typeof feishu?.enabled !== 'boolean') throw new Error(`${file}：feishuHtml.enabled 应为 true 或 false`);
-  if (feishu.enabled && typeof feishu.parent !== 'string') throw new Error(`${file}：feishuHtml.parent 应为 my_library 或知识库节点链接`);
-  return { feishuHtml: feishu };
+  if (typeof feishu?.enabled !== 'boolean') throw new Error(`${file}：feishuHosting.enabled 应为 true 或 false`);
+  if (feishu.enabled && typeof feishu.parent !== 'string') throw new Error(`${file}：feishuHosting.parent 应为 my_library 或知识库节点链接`);
+  return { feishuHosting: feishu };
 }
 
 export function loadConfig(mdPath) {
