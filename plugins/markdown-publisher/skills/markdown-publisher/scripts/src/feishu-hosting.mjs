@@ -27,7 +27,33 @@ const wikiToken = (link, what) => {
 function destination(parent) {
   if (parent === 'my_library') return { space: lark('api GET /open-apis/wiki/v2/spaces/my_library --as user').space.space_id, flag: '' };
   const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, 'feishuHosting.parent ')}`);
-  return { space: node.space_id, flag: `--target-parent-token ${node.node_token}` };
+  return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
+}
+
+// 排序分组：.md 在上，.html 在下，其他节点（云文档等）垫底
+const group = node => node.obj_type !== 'file' ? 2 : /\.md$/i.test(node.title) ? 0 : /\.html?$/i.test(node.title) ? 1 : 2;
+
+function children({ space, parent }) {
+  const nodes = [];
+  let page = '';
+  do {
+    // 参数只有 token，\" 转义在 cmd 和 sh 下都能原样传给 lark-cli
+    const params = JSON.stringify({ parent_node_token: parent, page_size: 50, ...(page && { page_token: page }) }).replace(/"/g, '\\"');
+    const data = lark(`api GET /open-apis/wiki/v2/spaces/${space}/nodes --as user --params "${params}"`);
+    nodes.push(...(data.items ?? []));
+    page = data.has_more ? data.page_token : '';
+  } while (page);
+  return nodes;
+}
+
+// 知识库移动接口不能指定位置，移到同一父节点会排到末尾：保留已排好的前缀，其余按目标顺序依次移动
+// 组内按最后修改时间从新到旧（覆盖上传也会刷新），其他节点保持原有相对顺序
+function sortChildren(dest) {
+  const nodes = children(dest);
+  const order = [...nodes].sort((a, b) => group(a) - group(b) || (group(a) < 2 ? b.obj_edit_time - a.obj_edit_time : 0));
+  const start = order.findIndex((node, i) => node !== nodes[i]);
+  if (start < 0) return;
+  for (const node of order.slice(start)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
 }
 
 // 先上传到云空间根目录，再移入知识库
@@ -83,5 +109,10 @@ export function hostDocs(htmlPath, mdPath, { parent }) {
   // 新建的 .md 上传时还没有自己的链接，补传一次
   if (md.created) lark(`markdown +overwrite --as user --file ${quote(mdPath)} --file-token ${md.token}`);
   rmSync(htmlPath);
-  return { html, md };
+  // 个人文档库根目录里还有用户自己的文档，不整理；排序只影响观感，失败不算托管失败
+  let sortError = null;
+  if (parent !== 'my_library') {
+    try { sortChildren(dest()); } catch (err) { sortError = err.message; }
+  }
+  return { html, md, sortError };
 }

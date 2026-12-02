@@ -54,6 +54,7 @@ async function main([command, ...args]) {
     try {
       const hosted = hostDocs(outPath, input, feishuHosting);
       for (const [name, r] of [['HTML', hosted.html], ['Markdown', hosted.md]]) console.log(`已${r.created ? '上传' : '覆盖'}到飞书：${name} ${r.link}`);
+      if (hosted.sortError) console.log(`  提示：知识库目录排序失败，不影响托管结果：${hosted.sortError}`);
       return console.log(`本地 HTML 已删除${hosted.html.created || hosted.md.created ? `；新链接已写入 ${input} 末尾` : ''}`);
     } catch (err) {
       throw new Error(`${err.message}\n托管到飞书失败（${CONFIG_NAME} 启用了 feishuHosting），本地 HTML 已保留：${outPath}`);

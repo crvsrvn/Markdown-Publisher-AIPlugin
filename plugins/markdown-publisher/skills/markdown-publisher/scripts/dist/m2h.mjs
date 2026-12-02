@@ -198165,9 +198165,9 @@ var NodeWithChildren = class extends Node {
   /**
    * @param children Children of the node. Only certain node types can have children.
    */
-  constructor(children) {
+  constructor(children2) {
     super();
-    this.children = children;
+    this.children = children2;
   }
   // Aliases
   /** First child of the node. */
@@ -198186,8 +198186,8 @@ var NodeWithChildren = class extends Node {
   get childNodes() {
     return this.children;
   }
-  set childNodes(children) {
-    this.children = children;
+  set childNodes(children2) {
+    this.children = children2;
   }
 };
 var CDATA2 = class extends NodeWithChildren {
@@ -198214,8 +198214,8 @@ var Element = class extends NodeWithChildren {
    * @param attribs Object mapping attribute names to attribute values.
    * @param children Children of the node.
    */
-  constructor(name, attribs, children = [], type2 = name === "script" ? ElementType.Script : name === "style" ? ElementType.Style : ElementType.Tag) {
-    super(children);
+  constructor(name, attribs, children2 = [], type2 = name === "script" ? ElementType.Script : name === "style" ? ElementType.Style : ElementType.Tag) {
+    super(children2);
     this.name = name;
     this.attribs = attribs;
     this.type = type2;
@@ -198274,9 +198274,9 @@ function cloneNode(node, recursive = false) {
   } else if (isComment(node)) {
     result = new Comment2(node.data);
   } else if (isTag2(node)) {
-    const children = recursive ? cloneChildren(node.children) : [];
-    const clone = new Element(node.name, { ...node.attribs }, children);
-    children.forEach((child) => child.parent = clone);
+    const children2 = recursive ? cloneChildren(node.children) : [];
+    const clone = new Element(node.name, { ...node.attribs }, children2);
+    children2.forEach((child) => child.parent = clone);
     if (node.namespace != null) {
       clone.namespace = node.namespace;
     }
@@ -198288,14 +198288,14 @@ function cloneNode(node, recursive = false) {
     }
     result = clone;
   } else if (isCDATA(node)) {
-    const children = recursive ? cloneChildren(node.children) : [];
-    const clone = new CDATA2(children);
-    children.forEach((child) => child.parent = clone);
+    const children2 = recursive ? cloneChildren(node.children) : [];
+    const clone = new CDATA2(children2);
+    children2.forEach((child) => child.parent = clone);
     result = clone;
   } else if (isDocument(node)) {
-    const children = recursive ? cloneChildren(node.children) : [];
-    const clone = new Document(children);
-    children.forEach((child) => child.parent = clone);
+    const children2 = recursive ? cloneChildren(node.children) : [];
+    const clone = new Document(children2);
+    children2.forEach((child) => child.parent = clone);
     if (node["x-mode"]) {
       clone["x-mode"] = node["x-mode"];
     }
@@ -198319,12 +198319,12 @@ function cloneNode(node, recursive = false) {
   return result;
 }
 function cloneChildren(childs) {
-  const children = childs.map((child) => cloneNode(child, true));
-  for (let i = 1; i < children.length; i++) {
-    children[i].prev = children[i - 1];
-    children[i - 1].next = children[i];
+  const children2 = childs.map((child) => cloneNode(child, true));
+  for (let i = 1; i < children2.length; i++) {
+    children2[i].prev = children2[i - 1];
+    children2[i - 1].next = children2[i];
   }
-  return children;
+  return children2;
 }
 
 // node_modules/htmlparser2/node_modules/domhandler/lib/esm/index.js
@@ -199676,19 +199676,19 @@ function getAtomFeed(feedRoot) {
     type: "atom",
     items: getElementsByTagName("entry", childs).map((item) => {
       var _a5;
-      const { children } = item;
-      const entry = { media: getMediaElements(children) };
-      addConditionally(entry, "id", "id", children);
-      addConditionally(entry, "title", "title", children);
-      const href2 = (_a5 = getOneElement("link", children)) === null || _a5 === void 0 ? void 0 : _a5.attribs["href"];
+      const { children: children2 } = item;
+      const entry = { media: getMediaElements(children2) };
+      addConditionally(entry, "id", "id", children2);
+      addConditionally(entry, "title", "title", children2);
+      const href2 = (_a5 = getOneElement("link", children2)) === null || _a5 === void 0 ? void 0 : _a5.attribs["href"];
       if (href2) {
         entry.link = href2;
       }
-      const description = fetch2("summary", children) || fetch2("content", children);
+      const description = fetch2("summary", children2) || fetch2("content", children2);
       if (description) {
         entry.description = description;
       }
-      const pubDate = fetch2("updated", children);
+      const pubDate = fetch2("updated", children2);
       if (pubDate) {
         entry.pubDate = new Date(pubDate);
       }
@@ -199716,13 +199716,13 @@ function getRssFeed(feedRoot) {
     type: feedRoot.name.substr(0, 3),
     id: "",
     items: getElementsByTagName("item", feedRoot.children).map((item) => {
-      const { children } = item;
-      const entry = { media: getMediaElements(children) };
-      addConditionally(entry, "id", "guid", children);
-      addConditionally(entry, "title", "title", children);
-      addConditionally(entry, "link", "link", children);
-      addConditionally(entry, "description", "description", children);
-      const pubDate = fetch2("pubDate", children) || fetch2("dc:date", children);
+      const { children: children2 } = item;
+      const entry = { media: getMediaElements(children2) };
+      addConditionally(entry, "id", "guid", children2);
+      addConditionally(entry, "title", "title", children2);
+      addConditionally(entry, "link", "link", children2);
+      addConditionally(entry, "description", "description", children2);
+      const pubDate = fetch2("pubDate", children2) || fetch2("dc:date", children2);
       if (pubDate)
         entry.pubDate = new Date(pubDate);
       return entry;
@@ -201793,10 +201793,10 @@ function render2(node, options = {}) {
   return output;
 }
 var dist_default = render2;
-function renderChildren(children, options, xmlMode) {
+function renderChildren(children2, options, xmlMode) {
   let output = "";
-  for (let index2 = 0; index2 < children.length; index2++) {
-    output += renderNode2(children[index2], options, xmlMode);
+  for (let index2 = 0; index2 < children2.length; index2++) {
+    output += renderNode2(children2[index2], options, xmlMode);
   }
   return output;
 }
@@ -201839,15 +201839,15 @@ function renderTag2(element, options, xmlMode) {
   if (!xmlMode && foreignElements2.has(element.name)) {
     xmlMode = "foreign";
   }
-  const { name, children } = element;
+  const { name, children: children2 } = element;
   const isVoid2 = !xmlMode && voidElements2.has(name);
   let tag = `<${name}${formatAttributes2(element.attribs, options, xmlMode)}`;
-  if (children.length === 0 && (xmlMode ? options.selfClosingTags !== false : options.selfClosingTags && isVoid2)) {
+  if (children2.length === 0 && (xmlMode ? options.selfClosingTags !== false : options.selfClosingTags && isVoid2)) {
     tag += xmlMode ? "/>" : " />";
   } else {
     tag += ">";
-    if (children.length > 0) {
-      tag += renderChildren(children, options, xmlMode);
+    if (children2.length > 0) {
+      tag += renderChildren(children2, options, xmlMode);
     }
     if (!isVoid2) {
       tag += `</${name}>`;
@@ -201924,19 +201924,19 @@ function getAtomFeed2(feedRoot) {
   const feed = {
     type: "atom",
     items: getElementsByTagName2("entry", childs).map((item) => {
-      const { children } = item;
-      const entry = { media: getMediaElements2(children) };
-      addConditionally2(entry, "id", "id", children);
-      addConditionally2(entry, "title", "title", children);
-      const href2 = getOneElement2("link", children)?.attribs["href"];
+      const { children: children2 } = item;
+      const entry = { media: getMediaElements2(children2) };
+      addConditionally2(entry, "id", "id", children2);
+      addConditionally2(entry, "title", "title", children2);
+      const href2 = getOneElement2("link", children2)?.attribs["href"];
       if (href2) {
         entry.link = href2;
       }
-      const description = fetch3("summary", children) || fetch3("content", children);
+      const description = fetch3("summary", children2) || fetch3("content", children2);
       if (description) {
         entry.description = description;
       }
-      const pubDate = fetch3("updated", children);
+      const pubDate = fetch3("updated", children2);
       if (pubDate) {
         entry.pubDate = new Date(pubDate);
       }
@@ -201963,13 +201963,13 @@ function getRssFeed2(feedRoot) {
     type: feedRoot.name.substr(0, 3),
     id: "",
     items: getElementsByTagName2("item", feedRoot.children).map((item) => {
-      const { children } = item;
-      const entry = { media: getMediaElements2(children) };
-      addConditionally2(entry, "id", "guid", children);
-      addConditionally2(entry, "title", "title", children);
-      addConditionally2(entry, "link", "link", children);
-      addConditionally2(entry, "description", "description", children);
-      const pubDate = fetch3("pubDate", children) || fetch3("dc:date", children);
+      const { children: children2 } = item;
+      const entry = { media: getMediaElements2(children2) };
+      addConditionally2(entry, "id", "guid", children2);
+      addConditionally2(entry, "title", "title", children2);
+      addConditionally2(entry, "link", "link", children2);
+      addConditionally2(entry, "description", "description", children2);
+      const pubDate = fetch3("pubDate", children2) || fetch3("dc:date", children2);
       if (pubDate)
         entry.pubDate = new Date(pubDate);
       return entry;
@@ -202142,12 +202142,12 @@ function replaceElement2(element, replacement) {
   }
   replacement.parent = element.parent;
   if (replacement.parent) {
-    const { children } = replacement.parent;
-    const elementIndex = children.lastIndexOf(element);
+    const { children: children2 } = replacement.parent;
+    const elementIndex = children2.lastIndexOf(element);
     if (elementIndex === -1) {
       return;
     }
-    children[elementIndex] = replacement;
+    children2[elementIndex] = replacement;
     element.parent = null;
   }
 }
@@ -202446,9 +202446,9 @@ function findAll3(query2, nodes, options) {
       result.push(element);
     }
     if (xmlMode || adapter2.getName(element) !== "template") {
-      const children = adapter2.getChildren(element);
-      if (children.length > 0) {
-        nodeStack.unshift(children);
+      const children2 = adapter2.getChildren(element);
+      if (children2.length > 0) {
+        nodeStack.unshift(children2);
         indexStack.unshift(0);
       }
     }
@@ -202475,9 +202475,9 @@ function findOne3(query2, nodes, options) {
       return element;
     }
     if (xmlMode || adapter2.getName(element) !== "template") {
-      const children = adapter2.getChildren(element);
-      if (children.length > 0) {
-        nodeStack.unshift(children);
+      const children2 = adapter2.getChildren(element);
+      if (children2.length > 0) {
+        nodeStack.unshift(children2);
         indexStack.unshift(0);
       }
     }
@@ -202794,11 +202794,11 @@ function dynamicStatePseudo(name) {
 var isDocumentWhiteSpace = /^[ \t\r\n]*$/;
 var pseudos = {
   empty(element, { adapter: adapter2 }) {
-    const children = adapter2.getChildren(element);
+    const children2 = adapter2.getChildren(element);
     return (
       // First, make sure the tag does not have any element children.
-      children.every((element2) => !adapter2.isTag(element2)) && // Then, check that the text content is only whitespace.
-      children.every((element2) => (
+      children2.every((element2) => !adapter2.isTag(element2)) && // Then, check that the text content is only whitespace.
+      children2.every((element2) => (
         // FIXME: `getText` call is potentially expensive.
         isDocumentWhiteSpace.test(adapter2.getText(element2))
       ))
@@ -203457,13 +203457,13 @@ var ParentNode = class extends Node2 {
     return childNodes;
   }
   get children() {
-    const children = new NodeList();
+    const children2 = new NodeList();
     let { firstElementChild } = this;
     while (firstElementChild) {
-      children.push(firstElementChild);
+      children2.push(firstElementChild);
       firstElementChild = nextElementSibling2(firstElementChild);
     }
-    return children;
+    return children2;
   }
   /**
    * @returns {NodeStruct | null}
@@ -205751,16 +205751,16 @@ var HTMLSelectElement = class extends HTMLElement {
     super(ownerDocument, localName);
   }
   get options() {
-    let children = new NodeList();
+    let children2 = new NodeList();
     let { firstElementChild } = this;
     while (firstElementChild) {
       if (firstElementChild.tagName === "OPTGROUP")
-        children.push(...firstElementChild.children);
+        children2.push(...firstElementChild.children);
       else
-        children.push(firstElementChild);
+        children2.push(firstElementChild);
       firstElementChild = firstElementChild.nextElementSibling;
     }
-    return children;
+    return children2;
   }
   /* c8 ignore start */
   get disabled() {
@@ -213229,12 +213229,12 @@ var $f08dd41ef10b694c$export$2e2bcd8739ae039 = class {
         let max = cmap.nGroups - 1;
         while (min <= max) {
           let mid = min + max >> 1;
-          let group = cmap.groups.get(mid);
-          if (codepoint < group.startCharCode) max = mid - 1;
-          else if (codepoint > group.endCharCode) min = mid + 1;
+          let group2 = cmap.groups.get(mid);
+          if (codepoint < group2.startCharCode) max = mid - 1;
+          else if (codepoint > group2.endCharCode) min = mid + 1;
           else {
-            if (cmap.version === 12) return group.glyphID + (codepoint - group.startCharCode);
-            else return group.glyphID;
+            if (cmap.version === 12) return group2.glyphID + (codepoint - group2.startCharCode);
+            else return group2.glyphID;
           }
         }
         return 0;
@@ -213280,7 +213280,7 @@ var $f08dd41ef10b694c$export$2e2bcd8739ae039 = class {
       case 12:
       case 13: {
         let res = [];
-        for (let group of cmap.groups.toArray()) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group.startCharCode, group.endCharCode + 1));
+        for (let group2 of cmap.groups.toArray()) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group2.startCharCode, group2.endCharCode + 1));
         return res;
       }
       case 14:
@@ -213319,12 +213319,12 @@ var $f08dd41ef10b694c$export$2e2bcd8739ae039 = class {
       }
       case 12: {
         let res = [];
-        for (let group of cmap.groups.toArray()) if (gid >= group.glyphID && gid <= group.glyphID + (group.endCharCode - group.startCharCode)) res.push(group.startCharCode + (gid - group.glyphID));
+        for (let group2 of cmap.groups.toArray()) if (gid >= group2.glyphID && gid <= group2.glyphID + (group2.endCharCode - group2.startCharCode)) res.push(group2.startCharCode + (gid - group2.glyphID));
         return res;
       }
       case 13: {
         let res = [];
-        for (let group of cmap.groups.toArray()) if (gid === group.glyphID) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group.startCharCode, group.endCharCode + 1));
+        for (let group2 of cmap.groups.toArray()) if (gid === group2.glyphID) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group2.startCharCode, group2.endCharCode + 1));
         return res;
       }
       default:
@@ -221037,7 +221037,26 @@ var wikiToken = (link3, what) => {
 function destination(parent) {
   if (parent === "my_library") return { space: lark("api GET /open-apis/wiki/v2/spaces/my_library --as user").space.space_id, flag: "" };
   const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, "feishuHosting.parent ")}`);
-  return { space: node.space_id, flag: `--target-parent-token ${node.node_token}` };
+  return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
+}
+var group = (node) => node.obj_type !== "file" ? 2 : /\.md$/i.test(node.title) ? 0 : /\.html?$/i.test(node.title) ? 1 : 2;
+function children({ space, parent }) {
+  const nodes = [];
+  let page2 = "";
+  do {
+    const params = JSON.stringify({ parent_node_token: parent, page_size: 50, ...page2 && { page_token: page2 } }).replace(/"/g, '\\"');
+    const data = lark(`api GET /open-apis/wiki/v2/spaces/${space}/nodes --as user --params "${params}"`);
+    nodes.push(...data.items ?? []);
+    page2 = data.has_more ? data.page_token : "";
+  } while (page2);
+  return nodes;
+}
+function sortChildren(dest) {
+  const nodes = children(dest);
+  const order = [...nodes].sort((a, b) => group(a) - group(b) || (group(a) < 2 ? b.obj_edit_time - a.obj_edit_time : 0));
+  const start = order.findIndex((node, i) => node !== nodes[i]);
+  if (start < 0) return;
+  for (const node of order.slice(start)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
 }
 function createIn({ space, flag }, command, path) {
   const { file_token, url } = lark(`${command} --as user --file ${quote(path)}`);
@@ -221085,7 +221104,15 @@ function hostDocs(htmlPath, mdPath, { parent }) {
   const md = sync("md", mdPath, mdPath, dest);
   if (md.created) lark(`markdown +overwrite --as user --file ${quote(mdPath)} --file-token ${md.token}`);
   rmSync(htmlPath);
-  return { html, md };
+  let sortError = null;
+  if (parent !== "my_library") {
+    try {
+      sortChildren(dest());
+    } catch (err) {
+      sortError = err.message;
+    }
+  }
+  return { html, md, sortError };
 }
 
 // src/migrate.mjs
@@ -221482,10 +221509,10 @@ function convert(html, { pumlDir } = {}) {
   const kids = elements(main2);
   for (let i = 0; i < kids.length; i++) {
     if (kids[i].tagName === "ARTICLE") {
-      const group = [];
-      while (kids[i]?.tagName === "ARTICLE") group.push(kids[i++]);
+      const group2 = [];
+      while (kids[i]?.tagName === "ARTICLE") group2.push(kids[i++]);
       i--;
-      out.push(records(group, ctx));
+      out.push(records(group2, ctx));
       continue;
     }
     const lines = block3(kids[i], ctx);
@@ -221599,6 +221626,7 @@ async function main([command, ...args]) {
     try {
       const hosted = hostDocs(outPath, input, feishuHosting);
       for (const [name, r] of [["HTML", hosted.html], ["Markdown", hosted.md]]) console.log(`\u5DF2${r.created ? "\u4E0A\u4F20" : "\u8986\u76D6"}\u5230\u98DE\u4E66\uFF1A${name} ${r.link}`);
+      if (hosted.sortError) console.log(`  \u63D0\u793A\uFF1A\u77E5\u8BC6\u5E93\u76EE\u5F55\u6392\u5E8F\u5931\u8D25\uFF0C\u4E0D\u5F71\u54CD\u6258\u7BA1\u7ED3\u679C\uFF1A${hosted.sortError}`);
       return console.log(`\u672C\u5730 HTML \u5DF2\u5220\u9664${hosted.html.created || hosted.md.created ? `\uFF1B\u65B0\u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E` : ""}`);
     } catch (err) {
       throw new Error(`${err.message}
