@@ -1,5 +1,5 @@
 // Markdown-Publisher 命令行
-//   build  <doc.md> [-o <out.html>]                 导出单文件 HTML（默认与 .md 同目录同名）
+//   build  <doc.md> [-o <out.html>] [--offline]     导出单文件 HTML（默认与 .md 同目录同名）；项目配置启用 feishuHtml 时托管到飞书，--offline 跳过
 //   feishu <doc.md> -o <out.xml> | --parent <父级>   导出飞书云文档 XML，或经 lark-cli 发布为新的云文档
 //   check  <doc.md>                                 只检查能否导出（语法、页内链接、PlantUML），不写文件
 //   migrate <page.html> <doc.md> [--puml-dir <目录>] 把旧版 html-style 页面转成 Markdown 正文
@@ -7,6 +7,8 @@
 //   render <图.puml | -> [-o <out.svg>]              把单张 PlantUML 图渲染成 SVG（默认与源文件同目录同名；- 表示从标准输入读）
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { CONFIG_NAME, loadConfig } from './config.mjs';
+import { hostHtml } from './feishu-html.mjs';
 import { renderFeishu } from './feishu.mjs';
 import { publish } from './lark.mjs';
 import { convert } from './migrate.mjs';
@@ -15,7 +17,7 @@ import { GENERATOR, renderDocument } from './render.mjs';
 import { compare } from './verify.mjs';
 
 const USAGE = `用法：
-  node m2h.mjs build <doc.md> [-o <out.html>]
+  node m2h.mjs build <doc.md> [-o <out.html>] [--offline]
   node m2h.mjs feishu <doc.md> -o <out.xml>
   node m2h.mjs feishu <doc.md> --parent <my_library | 知识库节点或文件夹的链接 / token>
   node m2h.mjs check <doc.md>
@@ -28,18 +30,33 @@ function option(args, name) {
   return i < 0 ? null : args.splice(i, 2)[1];
 }
 
+function hasFlag(args, name) {
+  const i = args.indexOf(name);
+  if (i >= 0) args.splice(i, 1);
+  return i >= 0;
+}
+
 const kb = text => `${(Buffer.byteLength(text) / 1024).toFixed(1)} KB`;
 
 async function main([command, ...args]) {
   if (command === 'build' || command === 'check') {
     const out = option(args, '-o');
+    const offline = hasFlag(args, '--offline');
     const [input] = args;
     if (!input) throw new Error(USAGE);
+    const { feishuHtml } = loadConfig(input);
     const outPath = out ?? resolve(input).replace(/\.md$/i, '') + '.html';
     const html = await renderDocument(readFileSync(input, 'utf8'), { mdPath: input, outPath });
     if (command === 'check') return console.log(`可以导出：${input}`);
     writeFileSync(outPath, html);
-    return console.log(`已导出 ${outPath}（${kb(html)}，${GENERATOR}）`);
+    console.log(`已导出 ${outPath}（${kb(html)}，${GENERATOR}）`);
+    if (offline || !feishuHtml?.enabled) return;
+    try {
+      const { url, created } = hostHtml(outPath, input, feishuHtml);
+      return console.log(`已${created ? '上传' : '覆盖'}到飞书 ${url}，本地 HTML 已删除${created ? `；链接已写入 ${input} 末尾` : ''}`);
+    } catch (err) {
+      throw new Error(`${err.message}\n托管到飞书失败（${CONFIG_NAME} 启用了 feishuHtml），本地 HTML 已保留：${outPath}`);
+    }
   }
   if (command === 'feishu') {
     const out = option(args, '-o');

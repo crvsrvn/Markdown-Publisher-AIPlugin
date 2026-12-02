@@ -4,8 +4,8 @@ import { spawnSync } from 'node:child_process';
 const TIMEOUT_MS = 180_000;
 const COUNTED_TAGS = ['whiteboard', 'table', 'img', 'source'];
 
-// Windows 上 lark-cli 是 .cmd，需要经过 shell；拼进命令的外部输入只有校验过的 token
-function lark(args, options) {
+// Windows 上 lark-cli 是 .cmd，需要经过 shell；拼进命令的外部输入只有校验过的 token 和加了引号的路径
+export function lark(args, options) {
   const { stdout, stderr, error } = spawnSync(`lark-cli ${args}`, { shell: true, encoding: 'utf8', timeout: TIMEOUT_MS, ...options });
   if (error) throw new Error(`lark-cli 运行失败：${error.message}`);
   let result = null;

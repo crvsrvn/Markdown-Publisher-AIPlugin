@@ -19,7 +19,7 @@ description: 读写任何文档之前必须使用——报告、说明、教程�
 | 识别方式 | 生成的 HTML 的 `<head>` 里有 `<meta name="generator" content="Markdown-Publisher/版本">`（3.0.0 之前是 `Markdown-2-HTML/版本`）。没有这个标记的 HTML 不受本约定限制 |
 | 导出时机 | 文档定稿后，或用户要求时，才导出 HTML；写作过程中用 `check` 检查能否导出 |
 | 不手写 HTML | 序号、锚点、大纲、提示块图标、状态标签颜色、代码高亮、图表缩放、表格全屏都由导出工具生成 |
-| 交付 | 导出的单文件 HTML 双击即可打开，不依赖任何外部服务（字体加载失败时回退到本机字体）。把 HTML 路径告诉用户，由用户分享。不默认发布到 Artifact 或飞书 |
+| 交付 | 导出的单文件 HTML 双击即可打开，不依赖任何外部服务（字体加载失败时回退到本机字体）。把 HTML 路径告诉用户，由用户分享。不默认发布到 Artifact 或飞书；项目配置启用了“托管 HTML 到飞书”时，以 `build` 的输出为准 |
 
 ## 命令
 
@@ -27,7 +27,8 @@ description: 读写任何文档之前必须使用——报告、说明、教程�
 
 ```bash
 node "<本技能目录>/scripts/dist/m2h.mjs" check  doc.md                 # 写作中：检查语法、页内链接、PlantUML
-node "<本技能目录>/scripts/dist/m2h.mjs" build  doc.md [-o out.html]   # 定稿：导出（默认同目录同名 .html）
+node "<本技能目录>/scripts/dist/m2h.mjs" build  doc.md [-o out.html]   # 定稿：导出（默认同目录同名 .html）；项目配置启用时还会托管到飞书
+node "<本技能目录>/scripts/dist/m2h.mjs" build  doc.md --offline      # 用户要离线 HTML 时：跳过托管，只导出
 node "<本技能目录>/scripts/dist/m2h.mjs" feishu doc.md --parent <父级>      # 用户要求时：发布为新的飞书云文档，见“发布到飞书”
 node "<本技能目录>/scripts/dist/m2h.mjs" feishu doc.md -o out.xml         # 只导出飞书 XML，不发布
 node "<本技能目录>/scripts/dist/m2h.mjs" migrate page.html doc.md [--puml-dir <目录>]   # 旧版 html-style 页面 → Markdown
@@ -59,7 +60,21 @@ node "<本技能目录>/scripts/dist/m2h.mjs" verify 原页面.html 导出页面
 
 1. 读写 `.md`。修改已有文档时，先读 `.md` 的最新内容，基于它改。
 2. 写作中可随时运行 `check`。
-3. 定稿后运行 `build`，把导出的 HTML 路径告诉用户。之后 `.md` 每次修改都要重新 `build`，不要手改 HTML。
+3. 定稿后运行 `build`，把导出的 HTML 路径（托管时是飞书链接）告诉用户。之后 `.md` 每次修改都要重新 `build`，不要手改 HTML。
+
+### 托管 HTML 到飞书（项目配置）
+
+从 `.md` 所在目录向上找到的第一份 `markdown-publisher.json` 生效：
+
+```json
+{ "feishuHtml": { "enabled": true, "parent": "my_library" } }
+```
+
+`parent` 是 `my_library`（个人文档库根目录）或知识库节点链接。启用后 `build` 导出 HTML，以当前 `lark-cli` 用户身份上传到飞书，成功后删除本地 HTML。这个配置就是用户的授权，不用再问。
+
+- 首次上传时，`.md` 末尾会追加一行 `[feishu-html]: <链接> "飞书在线版（自动维护）"`。这是正文不引用的链接定义，不改变渲染结果。之后 `build` 按它原地覆盖，链接不变。这一行由工具维护，不要改成普通链接，也不要删除。
+- 失败时（没登录、文件已被删等）HTML 会保留，命令以错误退出。把错误原样告诉用户，不要说成功。
+- 不要自己用 `lark-cli` 补做上传、移动、删除等步骤。
 
 ### 发布到飞书
 
@@ -83,7 +98,7 @@ node "<本技能目录>/scripts/dist/m2h.mjs" verify 原页面.html 导出页面
 ## 交付前自检
 
 - [ ] 只读写了 `.md`，没有读取或修改生成的 HTML。
-- [ ] `check` 通过；定稿时已 `build`，HTML 路径已告诉用户。没有用户要求，不发布到飞书。
+- [ ] `check` 通过；定稿时已 `build`，HTML 路径或飞书链接已告诉用户。没有用户要求或项目配置，不发布到飞书。
 - [ ] 标题没有手写序号；交叉引用用 `[](#id)`。
 - [ ] 加粗与高亮没有叠用；提示块、状态标签、图例记号、编号按语义使用。
 - [ ] 图表是 PlantUML 源码，没有嵌入 base64 图片。
