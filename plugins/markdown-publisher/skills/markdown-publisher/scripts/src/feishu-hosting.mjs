@@ -30,8 +30,12 @@ function destination(parent) {
   return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
 }
 
-// 排序分组：.html 在上，.md 在下，其他节点（云文档等）垫底
-const group = node => node.obj_type !== 'file' ? 2 : /\.html?$/i.test(node.title) ? 0 : /\.md$/i.test(node.title) ? 1 : 2;
+// 排序分组：给人读的成品（.html 和 feishu 命令发布的云文档）在上，.md 在下，其他节点垫底
+function group(node) {
+  if (node.obj_type === 'docx') return 0;
+  if (node.obj_type !== 'file') return 2;
+  return /\.html?$/i.test(node.title) ? 0 : /\.md$/i.test(node.title) ? 1 : 2;
+}
 
 function children({ space, parent }) {
   const nodes = [];

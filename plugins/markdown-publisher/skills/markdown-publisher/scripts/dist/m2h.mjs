@@ -220564,7 +220564,7 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.3.1",
+  version: "3.3.2",
   description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\uFF1B\u5B9A\u7A3F\u540E\u5BFC\u51FA html-style \u98CE\u683C\u7684\u5355\u6587\u4EF6 HTML \u7ED9\u4EBA\u9605\u8BFB\uFF08\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u4E0E\u72B6\u6001\u6807\u7B7E\u3001\u53EF\u7F29\u653E\u5168\u5C4F\u7684 PlantUML \u56FE\u3001\u8868\u683C\u5168\u5C4F\uFF09\uFF0C\u65E0\u5916\u90E8\u4F9D\u8D56\uFF0C\u4E5F\u53EF\u6309\u8981\u6C42\u53D1\u5E03\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\uFF1BAI \u4E0D\u8BFB\u53D6\u4E5F\u4E0D\u4FEE\u6539\u751F\u6210\u7684 HTML\u3002",
   author: {
     name: "Markdown-Publisher contributors"
@@ -221060,7 +221060,11 @@ function destination(parent) {
   const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, "feishuHosting.parent ")}`);
   return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
 }
-var group = (node) => node.obj_type !== "file" ? 2 : /\.html?$/i.test(node.title) ? 0 : /\.md$/i.test(node.title) ? 1 : 2;
+function group(node) {
+  if (node.obj_type === "docx") return 0;
+  if (node.obj_type !== "file") return 2;
+  return /\.html?$/i.test(node.title) ? 0 : /\.md$/i.test(node.title) ? 1 : 2;
+}
 function children({ space, parent }) {
   const nodes = [];
   let page2 = "";
