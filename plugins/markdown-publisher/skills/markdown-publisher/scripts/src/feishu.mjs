@@ -109,9 +109,11 @@ function mediaBlock(token, c) {
   // lark-cli 只接受当前目录内的文件，发布时以 .md 所在目录为当前目录
   const path = relative(c.dir, file).replace(/\\/g, '/');
   if (/^(\.\.\/|[a-z]:)/i.test(path)) throw new Error(`飞书导出只支持 .md 所在目录内的图片与视频：${src}`);
+  // name 写文件名：云文档回读时保留，pull 从云文档取回资源时按它对应 .md 里的引用
+  const name = ` name="${esc(basename(path))}"`;
   return isVideo(src)
-    ? `<figure view-type="Preview"><source path="@./${esc(path)}" name="${esc(basename(path))}"/></figure>`
-    : `<img path="@./${esc(path)}"${captionAttr}/>`;
+    ? `<figure view-type="Preview"><source path="@./${esc(path)}"${name}/></figure>`
+    : `<img path="@./${esc(path)}"${captionAttr}${name}/>`;
 }
 
 // ---------- 块 ----------

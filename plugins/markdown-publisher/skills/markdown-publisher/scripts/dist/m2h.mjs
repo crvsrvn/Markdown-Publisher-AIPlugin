@@ -554,8 +554,8 @@ var require_core = __commonJS({
       return new RegExp(re.toString() + "|").exec("").length - 1;
     }
     function startsWith(re, lexeme) {
-      const match2 = re && re.exec(lexeme);
-      return match2 && match2.index === 0;
+      const match3 = re && re.exec(lexeme);
+      return match3 && match3.index === 0;
     }
     var BACKREF_RE = new RegExp(either(
       /\[(?:[^\\\]]|\\.)*\]/,
@@ -579,18 +579,18 @@ var require_core = __commonJS({
         let re = source(regex);
         let out = "";
         while (re.length > 0) {
-          const match2 = BACKREF_RE.exec(re);
-          if (!match2) {
+          const match3 = BACKREF_RE.exec(re);
+          if (!match3) {
             out += re;
             break;
           }
-          out += re.substring(0, match2.index);
-          re = re.substring(match2.index + match2[0].length);
-          if (match2[0][0] === "\\" && match2[1]) {
-            out += "\\" + String(Number(match2[1]) + offset);
+          out += re.substring(0, match3.index);
+          re = re.substring(match3.index + match3[0].length);
+          if (match3[0][0] === "\\" && match3[1]) {
+            out += "\\" + String(Number(match3[1]) + offset);
           } else {
-            out += match2[0];
-            if (match2[0] === "(" || /^\(\?[<']/.test(match2[0])) {
+            out += match3[0];
+            if (match3[0] === "(" || /^\(\?[<']/.test(match3[0])) {
               numCaptures++;
             }
           }
@@ -804,8 +804,8 @@ var require_core = __commonJS({
       UNDERSCORE_IDENT_RE,
       UNDERSCORE_TITLE_MODE
     });
-    function skipIfHasPrecedingDot(match2, response) {
-      const before2 = match2.input[match2.index - 1];
+    function skipIfHasPrecedingDot(match3, response) {
+      const before2 = match3.input[match3.index - 1];
       if (before2 === ".") {
         response.ignoreMatch();
       }
@@ -1009,14 +1009,14 @@ var require_core = __commonJS({
         /** @param {string} s */
         exec(s) {
           this.matcherRe.lastIndex = this.lastIndex;
-          const match2 = this.matcherRe.exec(s);
-          if (!match2) {
+          const match3 = this.matcherRe.exec(s);
+          if (!match3) {
             return null;
           }
-          const i = match2.findIndex((el, i2) => i2 > 0 && el !== void 0);
+          const i = match3.findIndex((el, i2) => i2 > 0 && el !== void 0);
           const matchData = this.matchIndexes[i];
-          match2.splice(0, i);
-          return Object.assign(match2, matchData);
+          match3.splice(0, i);
+          return Object.assign(match3, matchData);
         }
       }
       class ResumableMultiRegex {
@@ -1215,14 +1215,14 @@ var require_core = __commonJS({
       function blockLanguage(block4) {
         let classes = block4.className + " ";
         classes += block4.parentNode ? block4.parentNode.className : "";
-        const match2 = options.languageDetectRe.exec(classes);
-        if (match2) {
-          const language = getLanguage(match2[1]);
+        const match3 = options.languageDetectRe.exec(classes);
+        if (match3) {
+          const language = getLanguage(match3[1]);
           if (!language) {
-            warn2(LANGUAGE_NOT_FOUND.replace("{}", match2[1]));
+            warn2(LANGUAGE_NOT_FOUND.replace("{}", match3[1]));
             warn2("Falling back to no-highlight mode for this block.", block4);
           }
-          return language ? match2[1] : "no-highlight";
+          return language ? match3[1] : "no-highlight";
         }
         return classes.split(/\s+/).find((_class3) => shouldNotHighlight(_class3) || getLanguage(_class3));
       }
@@ -1264,11 +1264,11 @@ var require_core = __commonJS({
           }
           let lastIndex = 0;
           top.keywordPatternRe.lastIndex = 0;
-          let match2 = top.keywordPatternRe.exec(modeBuffer);
+          let match3 = top.keywordPatternRe.exec(modeBuffer);
           let buf = "";
-          while (match2) {
-            buf += modeBuffer.substring(lastIndex, match2.index);
-            const word = language.case_insensitive ? match2[0].toLowerCase() : match2[0];
+          while (match3) {
+            buf += modeBuffer.substring(lastIndex, match3.index);
+            const word = language.case_insensitive ? match3[0].toLowerCase() : match3[0];
             const data = keywordData(top, word);
             if (data) {
               const [kind, keywordRelevance] = data;
@@ -1277,16 +1277,16 @@ var require_core = __commonJS({
               keywordHits[word] = (keywordHits[word] || 0) + 1;
               if (keywordHits[word] <= MAX_KEYWORD_HITS) relevance += keywordRelevance;
               if (kind.startsWith("_")) {
-                buf += match2[0];
+                buf += match3[0];
               } else {
                 const cssClass = language.classNameAliases[kind] || kind;
-                emitKeyword(match2[0], cssClass);
+                emitKeyword(match3[0], cssClass);
               }
             } else {
-              buf += match2[0];
+              buf += match3[0];
             }
             lastIndex = top.keywordPatternRe.lastIndex;
-            match2 = top.keywordPatternRe.exec(modeBuffer);
+            match3 = top.keywordPatternRe.exec(modeBuffer);
           }
           buf += modeBuffer.substring(lastIndex);
           emitter.addText(buf);
@@ -1324,16 +1324,16 @@ var require_core = __commonJS({
           emitter.addText(keyword);
           emitter.endScope();
         }
-        function emitMultiClass(scope, match2) {
+        function emitMultiClass(scope, match3) {
           let i = 1;
-          const max = match2.length - 1;
+          const max = match3.length - 1;
           while (i <= max) {
             if (!scope._emit[i]) {
               i++;
               continue;
             }
             const klass = language.classNameAliases[scope[i]] || scope[i];
-            const text2 = match2[i];
+            const text2 = match3[i];
             if (klass) {
               emitKeyword(text2, klass);
             } else {
@@ -1344,7 +1344,7 @@ var require_core = __commonJS({
             i++;
           }
         }
-        function startNewMode(mode, match2) {
+        function startNewMode(mode, match3) {
           if (mode.scope && typeof mode.scope === "string") {
             emitter.openNode(language.classNameAliases[mode.scope] || mode.scope);
           }
@@ -1353,19 +1353,19 @@ var require_core = __commonJS({
               emitKeyword(modeBuffer, language.classNameAliases[mode.beginScope._wrap] || mode.beginScope._wrap);
               modeBuffer = "";
             } else if (mode.beginScope._multi) {
-              emitMultiClass(mode.beginScope, match2);
+              emitMultiClass(mode.beginScope, match3);
               modeBuffer = "";
             }
           }
           top = Object.create(mode, { parent: { value: top } });
           return top;
         }
-        function endOfMode(mode, match2, matchPlusRemainder) {
+        function endOfMode(mode, match3, matchPlusRemainder) {
           let matched = startsWith(mode.endRe, matchPlusRemainder);
           if (matched) {
             if (mode["on:end"]) {
               const resp = new Response(mode);
-              mode["on:end"](match2, resp);
+              mode["on:end"](match3, resp);
               if (resp.isMatchIgnored) matched = false;
             }
             if (matched) {
@@ -1376,7 +1376,7 @@ var require_core = __commonJS({
             }
           }
           if (mode.endsWithParent) {
-            return endOfMode(mode.parent, match2, matchPlusRemainder);
+            return endOfMode(mode.parent, match3, matchPlusRemainder);
           }
         }
         function doIgnore(lexeme) {
@@ -1388,14 +1388,14 @@ var require_core = __commonJS({
             return 0;
           }
         }
-        function doBeginMatch(match2) {
-          const lexeme = match2[0];
-          const newMode = match2.rule;
+        function doBeginMatch(match3) {
+          const lexeme = match3[0];
+          const newMode = match3.rule;
           const resp = new Response(newMode);
           const beforeCallbacks = [newMode.__beforeBegin, newMode["on:begin"]];
           for (const cb of beforeCallbacks) {
             if (!cb) continue;
-            cb(match2, resp);
+            cb(match3, resp);
             if (resp.isMatchIgnored) return doIgnore(lexeme);
           }
           if (newMode.skip) {
@@ -1409,13 +1409,13 @@ var require_core = __commonJS({
               modeBuffer = lexeme;
             }
           }
-          startNewMode(newMode, match2);
+          startNewMode(newMode, match3);
           return newMode.returnBegin ? 0 : lexeme.length;
         }
-        function doEndMatch(match2) {
-          const lexeme = match2[0];
-          const matchPlusRemainder = codeToHighlight.substring(match2.index);
-          const endMode = endOfMode(top, match2, matchPlusRemainder);
+        function doEndMatch(match3) {
+          const lexeme = match3[0];
+          const matchPlusRemainder = codeToHighlight.substring(match3.index);
+          const endMode = endOfMode(top, match3, matchPlusRemainder);
           if (!endMode) {
             return NO_MATCH;
           }
@@ -1425,7 +1425,7 @@ var require_core = __commonJS({
             emitKeyword(lexeme, top.endScope._wrap);
           } else if (top.endScope && top.endScope._multi) {
             processBuffer();
-            emitMultiClass(top.endScope, match2);
+            emitMultiClass(top.endScope, match3);
           } else if (origin.skip) {
             modeBuffer += lexeme;
           } else {
@@ -1447,7 +1447,7 @@ var require_core = __commonJS({
             top = top.parent;
           } while (top !== endMode.parent);
           if (endMode.starts) {
-            startNewMode(endMode.starts, match2);
+            startNewMode(endMode.starts, match3);
           }
           return origin.returnEnd ? 0 : lexeme.length;
         }
@@ -1461,15 +1461,15 @@ var require_core = __commonJS({
           list4.forEach((item) => emitter.openNode(item));
         }
         let lastMatch = {};
-        function processLexeme(textBeforeMatch, match2) {
-          const lexeme = match2 && match2[0];
+        function processLexeme(textBeforeMatch, match3) {
+          const lexeme = match3 && match3[0];
           modeBuffer += textBeforeMatch;
           if (lexeme == null) {
             processBuffer();
             return 0;
           }
-          if (lastMatch.type === "begin" && match2.type === "end" && lastMatch.index === match2.index && lexeme === "") {
-            modeBuffer += codeToHighlight.slice(match2.index, match2.index + 1);
+          if (lastMatch.type === "begin" && match3.type === "end" && lastMatch.index === match3.index && lexeme === "") {
+            modeBuffer += codeToHighlight.slice(match3.index, match3.index + 1);
             if (!SAFE_MODE) {
               const err = new Error(`0 width match regex (${languageName})`);
               err.languageName = languageName;
@@ -1478,27 +1478,27 @@ var require_core = __commonJS({
             }
             return 1;
           }
-          lastMatch = match2;
-          if (match2.type === "begin") {
-            return doBeginMatch(match2);
-          } else if (match2.type === "illegal" && !ignoreIllegals) {
+          lastMatch = match3;
+          if (match3.type === "begin") {
+            return doBeginMatch(match3);
+          } else if (match3.type === "illegal" && !ignoreIllegals) {
             const err = new Error('Illegal lexeme "' + lexeme + '" for mode "' + (top.scope || "<unnamed>") + '"');
             err.mode = top;
             throw err;
-          } else if (match2.type === "end") {
-            const processed = doEndMatch(match2);
+          } else if (match3.type === "end") {
+            const processed = doEndMatch(match3);
             if (processed !== NO_MATCH) {
               return processed;
             }
           }
-          if (match2.type === "illegal" && lexeme === "") {
-            if (match2.index === codeToHighlight.length) ;
+          if (match3.type === "illegal" && lexeme === "") {
+            if (match3.index === codeToHighlight.length) ;
             else {
               modeBuffer += "\n";
             }
             return 1;
           }
-          if (iterations > 1e5 && iterations > match2.index * 3) {
+          if (iterations > 1e5 && iterations > match3.index * 3) {
             const err = new Error("potential infinite loop, way more iterations than matches");
             throw err;
           }
@@ -1532,11 +1532,11 @@ var require_core = __commonJS({
                 top.matcher.considerAll();
               }
               top.matcher.lastIndex = index2;
-              const match2 = top.matcher.exec(codeToHighlight);
-              if (!match2) break;
-              const beforeMatch = codeToHighlight.substring(index2, match2.index);
-              const processedCount = processLexeme(beforeMatch, match2);
-              index2 = match2.index + processedCount;
+              const match3 = top.matcher.exec(codeToHighlight);
+              if (!match3) break;
+              const beforeMatch = codeToHighlight.substring(index2, match3.index);
+              const processedCount = processLexeme(beforeMatch, match3);
+              index2 = match3.index + processedCount;
             }
             processLexeme(codeToHighlight.substring(index2));
           } else {
@@ -21726,9 +21726,9 @@ var require_javascript = __commonJS({
     );
     function javascript(hljs) {
       const regex = hljs.regex;
-      const hasClosingTag = (match2, { after: after2 }) => {
-        const tag = "</" + match2[0].slice(1);
-        const pos = match2.input.indexOf(tag, after2);
+      const hasClosingTag = (match3, { after: after2 }) => {
+        const tag = "</" + match3[0].slice(1);
+        const pos = match3.input.indexOf(tag, after2);
         return pos !== -1;
       };
       const IDENT_RE$1 = IDENT_RE;
@@ -21744,9 +21744,9 @@ var require_javascript = __commonJS({
          * @param {RegExpMatchArray} match
          * @param {CallbackResponse} response
          */
-        isTrulyOpeningTag: (match2, response) => {
-          const afterMatchIndex = match2[0].length + match2.index;
-          const nextChar = match2.input[afterMatchIndex];
+        isTrulyOpeningTag: (match3, response) => {
+          const afterMatchIndex = match3[0].length + match3.index;
+          const nextChar = match3.input[afterMatchIndex];
           if (
             // HTML should not include another raw `<` inside a tag
             // nested type?
@@ -21759,12 +21759,12 @@ var require_javascript = __commonJS({
             return;
           }
           if (nextChar === ">") {
-            if (!hasClosingTag(match2, { after: afterMatchIndex })) {
+            if (!hasClosingTag(match3, { after: afterMatchIndex })) {
               response.ignoreMatch();
             }
           }
           let m;
-          const afterMatch = match2.input.substring(afterMatchIndex);
+          const afterMatch = match3.input.substring(afterMatchIndex);
           if (m = afterMatch.match(/^\s*=/)) {
             response.ignoreMatch();
             return;
@@ -32808,8 +32808,8 @@ var require_mathematica = __commonJS({
           className: "builtin-symbol",
           begin: SYMBOL_RE,
           // for performance out of fear of regex.either(...Mathematica.SYSTEM_SYMBOLS)
-          "on:begin": (match2, response) => {
-            if (!SYSTEM_SYMBOLS_SET.has(match2[0])) response.ignoreMatch();
+          "on:begin": (match3, response) => {
+            if (!SYSTEM_SYMBOLS_SET.has(match3[0])) response.ignoreMatch();
           }
         },
         {
@@ -49537,9 +49537,9 @@ var require_typescript = __commonJS({
     );
     function javascript(hljs) {
       const regex = hljs.regex;
-      const hasClosingTag = (match2, { after: after2 }) => {
-        const tag = "</" + match2[0].slice(1);
-        const pos = match2.input.indexOf(tag, after2);
+      const hasClosingTag = (match3, { after: after2 }) => {
+        const tag = "</" + match3[0].slice(1);
+        const pos = match3.input.indexOf(tag, after2);
         return pos !== -1;
       };
       const IDENT_RE$1 = IDENT_RE;
@@ -49555,9 +49555,9 @@ var require_typescript = __commonJS({
          * @param {RegExpMatchArray} match
          * @param {CallbackResponse} response
          */
-        isTrulyOpeningTag: (match2, response) => {
-          const afterMatchIndex = match2[0].length + match2.index;
-          const nextChar = match2.input[afterMatchIndex];
+        isTrulyOpeningTag: (match3, response) => {
+          const afterMatchIndex = match3[0].length + match3.index;
+          const nextChar = match3.input[afterMatchIndex];
           if (
             // HTML should not include another raw `<` inside a tag
             // nested type?
@@ -49570,12 +49570,12 @@ var require_typescript = __commonJS({
             return;
           }
           if (nextChar === ">") {
-            if (!hasClosingTag(match2, { after: afterMatchIndex })) {
+            if (!hasClosingTag(match3, { after: afterMatchIndex })) {
               response.ignoreMatch();
             }
           }
           let m;
-          const afterMatch = match2.input.substring(afterMatchIndex);
+          const afterMatch = match3.input.substring(afterMatchIndex);
           if (m = afterMatch.match(/^\s*=/)) {
             response.ignoreMatch();
             return;
@@ -57070,9 +57070,9 @@ var require_clone2 = __commonJS({
           } else if (_instanceof(parent2, nativeSet)) {
             child = new nativeSet();
           } else if (_instanceof(parent2, nativePromise)) {
-            child = new nativePromise(function(resolve5, reject) {
+            child = new nativePromise(function(resolve6, reject) {
               parent2.then(function(value) {
-                resolve5(_clone(value, depth2 - 1));
+                resolve6(_clone(value, depth2 - 1));
               }, function(err) {
                 reject(_clone(err, depth2 - 1));
               });
@@ -57125,11 +57125,11 @@ var require_clone2 = __commonJS({
             });
           }
           for (var i in parent2) {
-            var attrs;
+            var attrs2;
             if (proto) {
-              attrs = Object.getOwnPropertyDescriptor(proto, i);
+              attrs2 = Object.getOwnPropertyDescriptor(proto, i);
             }
-            if (attrs && attrs.set == null) {
+            if (attrs2 && attrs2.set == null) {
               continue;
             }
             child[i] = _clone(parent2[i], depth2 - 1);
@@ -184008,7 +184008,7 @@ async function Module(moduleArg = {}) {
   };
   var addRunDependency = (id) => {
     if (!runDependencies) {
-      dependenciesPromise = new Promise((resolve5) => dependenciesPromiseResolve = resolve5);
+      dependenciesPromise = new Promise((resolve6) => dependenciesPromiseResolve = resolve6);
     }
     runDependencies++;
   };
@@ -185981,10 +185981,10 @@ function parseStderrMessages(messages) {
   return messages.map((message) => {
     for (let i = 0; i < errorPatterns.length; i++) {
       const [pattern, level] = errorPatterns[i];
-      let match2;
-      if ((match2 = pattern.exec(message)) !== null) {
+      let match3;
+      if ((match3 = pattern.exec(message)) !== null) {
         return {
-          message: match2[1].trimEnd(),
+          message: match3[1].trimEnd(),
           level
         };
       }
@@ -186336,8 +186336,8 @@ var init_viz = __esm({
 });
 
 // src/m2h.mjs
-import { readFileSync as readFileSync7, writeFileSync as writeFileSync3 } from "node:fs";
-import { dirname as dirname5, resolve as resolve4 } from "node:path";
+import { readFileSync as readFileSync9, writeFileSync as writeFileSync4 } from "node:fs";
+import { dirname as dirname6, resolve as resolve5 } from "node:path";
 
 // src/config.mjs
 import { existsSync, readFileSync } from "node:fs";
@@ -187238,15 +187238,15 @@ var getCodePoint = (
 );
 function getEscaper(regex, map2) {
   return function escape6(data) {
-    let match2;
+    let match3;
     let lastIdx = 0;
     let result = "";
-    while (match2 = regex.exec(data)) {
-      if (lastIdx !== match2.index) {
-        result += data.substring(lastIdx, match2.index);
+    while (match3 = regex.exec(data)) {
+      if (lastIdx !== match3.index) {
+        result += data.substring(lastIdx, match3.index);
       }
-      result += map2.get(match2[0].charCodeAt(0));
-      lastIdx = match2.index + 1;
+      result += map2.get(match3[0].charCodeAt(0));
+      lastIdx = match3.index + 1;
     }
     return result + data.substring(lastIdx);
   };
@@ -187348,19 +187348,19 @@ var UNESCAPE_MD_RE = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g;
 var ENTITY_RE = /&([a-z#][a-z0-9]{1,31});/gi;
 var UNESCAPE_ALL_RE = new RegExp(UNESCAPE_MD_RE.source + "|" + ENTITY_RE.source, "gi");
 var DIGITAL_ENTITY_TEST_RE = /^#((?:x[a-f0-9]{1,8}|[0-9]{1,8}))$/i;
-function replaceEntityPattern(match2, name) {
+function replaceEntityPattern(match3, name) {
   if (name.charCodeAt(0) === 35 && DIGITAL_ENTITY_TEST_RE.test(name)) {
     const code2 = name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
     if (isValidEntityCode(code2)) {
       return fromCodePoint2(code2);
     }
-    return match2;
+    return match3;
   }
-  const decoded = decodeHTML(match2);
-  if (decoded !== match2) {
+  const decoded = decodeHTML(match3);
+  if (decoded !== match3) {
     return decoded;
   }
-  return match2;
+  return match3;
 }
 function unescapeMd(str2) {
   if (str2.indexOf("\\") < 0) {
@@ -187372,11 +187372,11 @@ function unescapeAll(str2) {
   if (str2.indexOf("\\") < 0 && str2.indexOf("&") < 0) {
     return str2;
   }
-  return str2.replace(UNESCAPE_ALL_RE, function(match2, escaped, entity2) {
+  return str2.replace(UNESCAPE_ALL_RE, function(match3, escaped, entity2) {
     if (escaped) {
       return escaped;
     }
-    return replaceEntityPattern(match2, entity2);
+    return replaceEntityPattern(match3, entity2);
   });
 }
 var HTML_ESCAPE_TEST_RE = /[&<>"]/;
@@ -188005,9 +188005,9 @@ Token.prototype.attrIndex = function attrIndex(name) {
   if (!this.attrs) {
     return -1;
   }
-  const attrs = this.attrs;
-  for (let i = 0, len = attrs.length; i < len; i++) {
-    if (attrs[i][0] === name) {
+  const attrs2 = this.attrs;
+  for (let i = 0, len = attrs2.length; i < len; i++) {
+    if (attrs2[i][0] === name) {
       return i;
     }
   }
@@ -188222,7 +188222,7 @@ var SCOPED_ABBR = {
   r: "\xAE",
   tm: "\u2122"
 };
-function replaceFn(match2, name) {
+function replaceFn(match3, name) {
   return SCOPED_ABBR[name.toLowerCase()];
 }
 function replace_scoped(inlineTokens) {
@@ -190471,10 +190471,10 @@ function link(state, silent) {
     state.pos = labelStart;
     state.posMax = labelEnd;
     const token_o = state.push("link_open", "a", 1);
-    const attrs = [["href", href]];
-    token_o.attrs = attrs;
+    const attrs2 = [["href", href]];
+    token_o.attrs = attrs2;
     if (title) {
-      attrs.push(["title", title]);
+      attrs2.push(["title", title]);
     }
     state.linkLevel++;
     state.md.inline.tokenize(state);
@@ -190586,12 +190586,12 @@ function image(state, silent) {
       tokens
     );
     const token = state.push("image", "img", 0);
-    const attrs = [["src", href], ["alt", ""]];
-    token.attrs = attrs;
+    const attrs2 = [["src", href], ["alt", ""]];
+    token.attrs = attrs2;
     token.children = tokens;
     token.content = content;
     if (title) {
-      attrs.push(["title", title]);
+      attrs2.push(["title", title]);
     }
   }
   state.pos = pos;
@@ -190681,17 +190681,17 @@ function html_inline(state, silent) {
   if (ch !== 33 && ch !== 63 && ch !== 47 && !isLetter(ch)) {
     return false;
   }
-  const match2 = state.src.slice(pos).match(HTML_TAG_RE);
-  if (!match2) {
+  const match3 = state.src.slice(pos).match(HTML_TAG_RE);
+  if (!match3) {
     return false;
   }
   if (!silent) {
     const token = state.push("html_inline", "", 0);
-    token.content = match2[0];
+    token.content = match3[0];
     if (isLinkOpen2(token.content)) state.linkLevel++;
     if (isLinkClose2(token.content)) state.linkLevel--;
   }
-  state.pos += match2[0].length;
+  state.pos += match3[0].length;
   return true;
 }
 
@@ -190705,30 +190705,30 @@ function entity(state, silent) {
   if (pos + 1 >= max) return false;
   const ch = state.src.charCodeAt(pos + 1);
   if (ch === 35) {
-    const match2 = state.src.slice(pos).match(DIGITAL_RE);
-    if (match2) {
+    const match3 = state.src.slice(pos).match(DIGITAL_RE);
+    if (match3) {
       if (!silent) {
-        const code2 = match2[1][0].toLowerCase() === "x" ? parseInt(match2[1].slice(1), 16) : parseInt(match2[1], 10);
+        const code2 = match3[1][0].toLowerCase() === "x" ? parseInt(match3[1].slice(1), 16) : parseInt(match3[1], 10);
         const token = state.push("text_special", "", 0);
         token.content = isValidEntityCode(code2) ? fromCodePoint2(code2) : fromCodePoint2(65533);
-        token.markup = match2[0];
+        token.markup = match3[0];
         token.info = "entity";
       }
-      state.pos += match2[0].length;
+      state.pos += match3[0].length;
       return true;
     }
   } else {
-    const match2 = state.src.slice(pos).match(NAMED_RE);
-    if (match2) {
-      const decoded = decodeHTMLStrict(match2[0]);
-      if (decoded !== match2[0]) {
+    const match3 = state.src.slice(pos).match(NAMED_RE);
+    if (match3) {
+      const decoded = decodeHTMLStrict(match3[0]);
+      if (decoded !== match3[0]) {
         if (!silent) {
           const token = state.push("text_special", "", 0);
           token.content = decoded;
-          token.markup = match2[0];
+          token.markup = match3[0];
           token.info = "entity";
         }
-        state.pos += match2[0].length;
+        state.pos += match3[0].length;
         return true;
       }
     }
@@ -191083,8 +191083,8 @@ function createValidator(re) {
   };
 }
 function createNormalizer() {
-  return function(match2, self) {
-    self.normalize(match2);
+  return function(match3, self) {
+    self.normalize(match3);
   };
 }
 function compile(self) {
@@ -191314,9 +191314,9 @@ LinkifyIt.prototype.match = function match(text2) {
     if (candidate.index < lastIndex) {
       continue;
     }
-    const match2 = new Match(text2, candidate.schema, candidate.index, candidate.lastIndex);
-    this.__compiled__[match2.schema].normalize(match2, this);
-    result.push(match2);
+    const match3 = new Match(text2, candidate.schema, candidate.index, candidate.lastIndex);
+    this.__compiled__[match3.schema].normalize(match3, this);
+    result.push(match3);
     lastIndex = candidate.lastIndex;
   }
   if (result.length) {
@@ -191330,9 +191330,9 @@ LinkifyIt.prototype.matchAtStart = function matchAtStart(text2) {
   if (!m) return null;
   const len = this.testSchemaAt(text2, m[2], m[0].length);
   if (!len) return null;
-  const match2 = new Match(text2, m[2], m.index + m[1].length, m.index + m[0].length + len);
-  this.__compiled__[match2.schema].normalize(match2, this);
-  return match2;
+  const match3 = new Match(text2, m[2], m.index + m[1].length, m.index + m[0].length + len);
+  this.__compiled__[match3.schema].normalize(match3, this);
+  return match3;
 };
 LinkifyIt.prototype.tlds = function tlds(list4, keepOld) {
   list4 = Array.isArray(list4) ? list4 : [list4];
@@ -191348,12 +191348,12 @@ LinkifyIt.prototype.tlds = function tlds(list4, keepOld) {
   compile(this);
   return this;
 };
-LinkifyIt.prototype.normalize = function normalize2(match2) {
-  if (!match2.schema) {
-    match2.url = `http://${match2.url}`;
+LinkifyIt.prototype.normalize = function normalize2(match3) {
+  if (!match3.schema) {
+    match3.url = `http://${match3.url}`;
   }
-  if (match2.schema === "mailto:" && !/^mailto:/i.test(match2.url)) {
-    match2.url = `mailto:${match2.url}`;
+  if (match3.schema === "mailto:" && !/^mailto:/i.test(match3.url)) {
+    match3.url = `mailto:${match3.url}`;
   }
 };
 LinkifyIt.prototype.onCompile = function onCompile() {
@@ -192444,9 +192444,9 @@ function splitTrailingAttrs(text2) {
 function parseFenceInfo(info) {
   const lang = (info.match(/^\s*([^\s{]+)/) || [])[1] || "";
   const rest = info.slice(info.indexOf(lang) + lang.length);
-  const attrs = {};
-  for (const m of rest.matchAll(/([\w-]+)(?:=(?:"([^"]*)"|(\S+)))?/g)) attrs[m[1]] = m[2] ?? m[3] ?? true;
-  return { lang, attrs };
+  const attrs2 = {};
+  for (const m of rest.matchAll(/([\w-]+)(?:=(?:"([^"]*)"|(\S+)))?/g)) attrs2[m[1]] = m[2] ?? m[3] ?? true;
+  return { lang, attrs: attrs2 };
 }
 
 // src/plugins/blocks.mjs
@@ -192455,10 +192455,10 @@ function headingAttrs(state) {
   for (let i = 0; i < t.length; i++) {
     if (t[i].type !== "heading_open") continue;
     const inline4 = t[i + 1];
-    const [text2, attrs] = splitTrailingAttrs(inline4.content);
-    if (!attrs) continue;
+    const [text2, attrs2] = splitTrailingAttrs(inline4.content);
+    if (!attrs2) continue;
     inline4.content = text2;
-    t[i].meta = { ...t[i].meta, ...attrs };
+    t[i].meta = { ...t[i].meta, ...attrs2 };
   }
 }
 var blockToken = (state, type2, tag, nesting) => Object.assign(new state.Token(type2, tag, nesting), { block: true });
@@ -192508,8 +192508,8 @@ function tableCaptions(state) {
   for (let i = 0; i < t.length; i++) {
     if (t[i].type !== "table_open" || !isCaption(i - 3)) continue;
     const p = i - 3;
-    const [text2, attrs] = splitTrailingAttrs(t[p + 1].content.replace(/^Table:\s*/, ""));
-    t[i].meta = { classes: attrs?.classes ?? [] };
+    const [text2, attrs2] = splitTrailingAttrs(t[p + 1].content.replace(/^Table:\s*/, ""));
+    t[i].meta = { classes: attrs2?.classes ?? [] };
     const capTokens = [];
     if (text2.trim()) {
       const open = blockToken(state, "caption_open", "caption", 1);
@@ -192771,31 +192771,31 @@ function inlineSvg(svg, prefix, label) {
   out = out.replace(/^<svg\b/, `<svg role="img" aria-label="${escapeHtml2(label)}"`);
   return `<div class="hs-zoom" data-plate="light">${out}</div>`;
 }
-function renderCode(token, lang, attrs, md) {
+function renderCode(token, lang, attrs2, md) {
   const code2 = token.content.replace(/\n$/, "");
   const lines = code2.split("\n").length;
-  const open = attrs.open === true ? true : attrs.closed === true ? false : lines <= COLLAPSE_LINES;
-  const label = attrs.label ?? LANG_LABELS[lang] ?? (lang || "Text");
-  const meta = `${lines} \u884C${attrs.title ? " \xB7 " + md.renderInline(attrs.title) : ""}`;
+  const open = attrs2.open === true ? true : attrs2.closed === true ? false : lines <= COLLAPSE_LINES;
+  const label = attrs2.label ?? LANG_LABELS[lang] ?? (lang || "Text");
+  const meta = `${lines} \u884C${attrs2.title ? " \xB7 " + md.renderInline(attrs2.title) : ""}`;
   return `<details class="hs-code"${open ? " open" : ""}><summary><span class="hs-code-lang">${escapeHtml2(label)}</span><span class="hs-code-meta">${meta}</span></summary><pre><code>${highlight(code2, lang)}</code></pre></details>
 `;
 }
 function fence2(md) {
   md.renderer.rules.fence = (tokens, idx, opts, env) => {
     const token = tokens[idx];
-    const { lang, attrs } = parseFenceInfo(token.info);
-    const caption = attrs.caption ? md.renderInline(attrs.caption) : "";
+    const { lang, attrs: attrs2 } = parseFenceInfo(token.info);
+    const caption = attrs2.caption ? md.renderInline(attrs2.caption) : "";
     if (lang === "plantuml-include") return "";
     if (lang === "plantuml") {
       const svg = env.plantuml?.get(token);
       if (!svg) throw new Error("PlantUML \u56FE\u672A\u9884\u6E32\u67D3\uFF08render() \u9700\u5148\u8C03\u7528 prepare\uFF09");
       env.figureCount = (env.figureCount ?? 0) + 1;
-      return figure(inlineSvg(svg, `f${env.figureCount}-`, attrs.alt ?? attrs.caption ?? "PlantUML \u56FE"), caption);
+      return figure(inlineSvg(svg, `f${env.figureCount}-`, attrs2.alt ?? attrs2.caption ?? "PlantUML \u56FE"), caption);
     }
     if (lang === "mermaid") return figure(`<pre class="mermaid">${escapeHtml2(token.content)}</pre>`, caption);
     if (lang === "svg") return figure(token.content.trim(), caption);
-    if (md.hsFences?.[lang]) return md.hsFences[lang](token, attrs, env);
-    return renderCode(token, lang, attrs, md);
+    if (md.hsFences?.[lang]) return md.hsFences[lang](token, attrs2, env);
+    return renderCode(token, lang, attrs2, md);
   };
 }
 
@@ -192883,30 +192883,30 @@ var heatLevel = (v, bins) => {
 };
 var heatLabels = (bins) => bins.map((b, i) => [i ? bins[i - 1] + 1 : 1, b]).map(([a, b]) => a === b ? `${a}` : `${a}\u2013${b}`).concat(`\u2265${bins.at(-1) + 1}`);
 var fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
-function renderHeatmap(md, token, attrs, env) {
+function renderHeatmap(md, token, attrs2, env) {
   const lines = token.content.replace(/\r\n/g, "\n").trim().split("\n");
   const [head, ...rows] = lines.map(csvRow);
-  const plain = +(attrs.plain ?? 0);
-  const bins = String(attrs.bins ?? "").split(",").filter(Boolean).map(Number);
+  const plain = +(attrs2.plain ?? 0);
+  const bins = String(attrs2.bins ?? "").split(",").filter(Boolean).map(Number);
   const ids = env.headings ?? /* @__PURE__ */ new Map();
   const target = (href) => {
     if (href.startsWith("#") && !ids.has(href.slice(1))) throw new Error(`\u70ED\u529B\u8868\u94FE\u63A5\u7684\u76EE\u6807\u4E0D\u5B58\u5728\uFF1A${href}`);
     return escapeHtml2(href);
   };
-  let html = `<div class="hs-table hs-heat${attrs.class ? " " + attrs.class : ""}"><table>
+  let html = `<div class="hs-table hs-heat${attrs2.class ? " " + attrs2.class : ""}"><table>
 <thead><tr><th>${escapeHtml2(head[0])}</th>` + head.slice(1).map((h) => `<th class="hs-v"><span>${escapeHtml2(h)}</span></th>`).join("") + "</tr></thead>\n<tbody>\n";
   for (const r of rows) {
     const row = r[0];
-    const isTotal = row === attrs.total;
-    const label = isTotal || !attrs["row-link"] ? escapeHtml2(row) : `<a href="${target(fill(attrs["row-link"], { row }))}">${escapeHtml2(row)}</a>`;
+    const isTotal = row === attrs2.total;
+    const label = isTotal || !attrs2["row-link"] ? escapeHtml2(row) : `<a href="${target(fill(attrs2["row-link"], { row }))}">${escapeHtml2(row)}</a>`;
     let n = 0;
     const cells = r.slice(1).map((v, k) => {
       if (!v.trim()) return "<td></td>";
       if (k < plain) return isTotal ? `<td><strong>${v}</strong></td>` : `<td>${v}</td>`;
       if (isTotal) return `<td>${v}</td>`;
       n++;
-      const tip = attrs.tip ? ` title="${escapeHtml2(fill(attrs.tip, { row, col: head[k + 1], v }))}"` : "";
-      const link3 = attrs["cell-link"] ? target(fill(attrs["cell-link"], { row, n })) : null;
+      const tip = attrs2.tip ? ` title="${escapeHtml2(fill(attrs2.tip, { row, col: head[k + 1], v }))}"` : "";
+      const link3 = attrs2["cell-link"] ? target(fill(attrs2["cell-link"], { row, n })) : null;
       const inner = link3 ? `<a href="${link3}"${tip}>${v}</a>` : v;
       return `<td data-heat="${heatLevel(+v, bins)}">${inner}</td>`;
     });
@@ -192915,7 +192915,7 @@ function renderHeatmap(md, token, attrs, env) {
   }
   html += "</tbody></table></div>\n";
   if (bins.length) {
-    html += '<p class="hs-heat-legend">' + (attrs.legend ? `<span class="hs-k">${md.renderInline(attrs.legend)}</span>` : "") + heatLabels(bins).map((l, i) => `<span class="hs-sw" data-heat="${i + 1}">${l}</span>`).join("") + (attrs.note ? `<span class="hs-k">${md.renderInline(attrs.note)}</span>` : "") + "</p>\n";
+    html += '<p class="hs-heat-legend">' + (attrs2.legend ? `<span class="hs-k">${md.renderInline(attrs2.legend)}</span>` : "") + heatLabels(bins).map((l, i) => `<span class="hs-sw" data-heat="${i + 1}">${l}</span>`).join("") + (attrs2.note ? `<span class="hs-k">${md.renderInline(attrs2.note)}</span>` : "") + "</p>\n";
   }
   return html;
 }
@@ -193023,12 +193023,15 @@ function media(md) {
       const label = alt ? ` aria-label="${escapeHtml2(alt)}"` : "";
       if (media2) {
         const id = `hs-media-${env.mediaCount = (env.mediaCount ?? 0) + 1}`;
-        inner = `<video data-hs-src="${id}"${dims} controls preload="metadata"${label}></video><script type="application/octet-stream" id="${id}" data-type="${media2.mime}">${media2.data}</script>`;
+        inner = `<video data-hs-src="${id}"${dims} controls preload="metadata"${label}></video><script type="application/octet-stream" id="${id}" data-type="${media2.mime}" data-m2h-src="${escapeHtml2(src)}">${media2.data}</script>`;
       } else {
         inner = `<video src="${escapeHtml2(src)}"${dims} controls preload="metadata"${label}></video>`;
       }
     } else {
-      if (media2) token.attrSet("src", `data:${media2.mime};base64,${media2.data}`);
+      if (media2) {
+        token.attrSet("src", `data:${media2.mime};base64,${media2.data}`);
+        token.attrSet("data-m2h-src", src);
+      }
       if (size) {
         token.attrSet("width", String(size.width));
         token.attrSet("height", String(size.height));
@@ -193064,8 +193067,8 @@ function expand(state) {
   const t = state.tokens;
   for (let i = t.length - 1; i >= 0; i--) {
     if (t[i].type !== "fence" || parseFenceInfo(t[i].info).lang !== "records") continue;
-    const { attrs } = parseFenceInfo(t[i].info);
-    const level = +(attrs.level ?? 4);
+    const { attrs: attrs2 } = parseFenceInfo(t[i].info);
+    const level = +(attrs2.level ?? 4);
     const { defaults, records: records2 } = parseRecords(t[i].content);
     const out = [];
     for (const fields of records2) {
@@ -193121,7 +193124,7 @@ function createMd() {
   const md = new lib_default({ html: false, linkify: false, typographer: false });
   md.use(markdownItCjkFriendlyPlugin).use(deflist_plugin).use(footnote_plugin).use(ins_plugin);
   md.use(containers).use(blocks).use(recordsPlugin).use(inline2).use(media).use(fence2).use(headings);
-  md.hsFences = { heatmap: (token, attrs, env) => renderHeatmap(md, token, attrs, env) };
+  md.hsFences = { heatmap: (token, attrs2, env) => renderHeatmap(md, token, attrs2, env) };
   return md;
 }
 
@@ -193255,12 +193258,12 @@ function requireSnippet() {
     const re = /\r?\n|\r|\0/g;
     const lineStarts = [0];
     const lineEnds = [];
-    let match2;
+    let match3;
     let foundLineNo = -1;
-    while (match2 = re.exec(mark.buffer)) {
-      lineEnds.push(match2.index);
-      lineStarts.push(match2.index + match2[0].length);
-      if (mark.position <= match2.index && foundLineNo < 0) {
+    while (match3 = re.exec(mark.buffer)) {
+      lineEnds.push(match3.index);
+      lineStarts.push(match3.index + match3[0].length);
+      if (mark.position <= match3.index && foundLineNo < 0) {
         foundLineNo = lineStarts.length - 2;
       }
     }
@@ -193833,30 +193836,30 @@ function requireTimestamp() {
   function constructYamlTimestamp(data) {
     let fraction = 0;
     let delta = null;
-    let match2 = YAML_DATE_REGEXP.exec(data);
-    if (match2 === null) match2 = YAML_TIMESTAMP_REGEXP.exec(data);
-    if (match2 === null) throw new Error("Date resolve error");
-    const year = +match2[1];
-    const month = +match2[2] - 1;
-    const day = +match2[3];
-    if (!match2[4]) {
+    let match3 = YAML_DATE_REGEXP.exec(data);
+    if (match3 === null) match3 = YAML_TIMESTAMP_REGEXP.exec(data);
+    if (match3 === null) throw new Error("Date resolve error");
+    const year = +match3[1];
+    const month = +match3[2] - 1;
+    const day = +match3[3];
+    if (!match3[4]) {
       return new Date(Date.UTC(year, month, day));
     }
-    const hour = +match2[4];
-    const minute = +match2[5];
-    const second = +match2[6];
-    if (match2[7]) {
-      fraction = match2[7].slice(0, 3);
+    const hour = +match3[4];
+    const minute = +match3[5];
+    const second = +match3[6];
+    if (match3[7]) {
+      fraction = match3[7].slice(0, 3);
       while (fraction.length < 3) {
         fraction += "0";
       }
       fraction = +fraction;
     }
-    if (match2[9]) {
-      const tzHour = +match2[10];
-      const tzMinute = +(match2[11] || 0);
+    if (match3[9]) {
+      const tzHour = +match3[10];
+      const tzMinute = +(match3[11] || 0);
       delta = (tzHour * 60 + tzMinute) * 6e4;
-      if (match2[9] === "-") delta = -delta;
+      if (match3[9] === "-") delta = -delta;
     }
     const date = new Date(Date.UTC(year, month, day, hour, minute, second, fraction));
     if (delta) date.setTime(date.getTime() - delta);
@@ -194353,12 +194356,12 @@ function requireLoader() {
       if (args.length !== 1) {
         throwError(state, "YAML directive accepts exactly one argument");
       }
-      const match2 = /^([0-9]+)\.([0-9]+)$/.exec(args[0]);
-      if (match2 === null) {
+      const match3 = /^([0-9]+)\.([0-9]+)$/.exec(args[0]);
+      if (match3 === null) {
         throwError(state, "ill-formed argument of the YAML directive");
       }
-      const major = parseInt(match2[1], 10);
-      const minor = parseInt(match2[2], 10);
+      const major = parseInt(match3[1], 10);
+      const minor = parseInt(match3[2], 10);
       if (major !== 1) {
         throwError(state, "unacceptable YAML version of the document");
       }
@@ -195811,10 +195814,10 @@ function requireDumper() {
     })();
     let prevMoreIndented = string[0] === "\n" || string[0] === " ";
     let moreIndented;
-    let match2;
-    while (match2 = lineRe.exec(string)) {
-      const prefix = match2[1];
-      const line = match2[2];
+    let match3;
+    while (match3 = lineRe.exec(string)) {
+      const prefix = match3[1];
+      const line = match3[2];
       moreIndented = line[0] === " ";
       result += prefix + (!prevMoreIndented && !moreIndented && line !== "" ? "\n" : "") + foldLine(line, width);
       prevMoreIndented = moreIndented;
@@ -195824,14 +195827,14 @@ function requireDumper() {
   function foldLine(line, width) {
     if (line === "" || line[0] === " ") return line;
     const breakRe = / [^ ]/g;
-    let match2;
+    let match3;
     let start = 0;
     let end;
     let curr = 0;
     let next = 0;
     let result = "";
-    while (match2 = breakRe.exec(line)) {
-      next = match2.index;
+    while (match3 = breakRe.exec(line)) {
+      next = match3.index;
       if (next - start > width) {
         end = curr > start ? curr : next;
         result += "\n" + line.slice(start, end);
@@ -199001,9 +199004,9 @@ var getCodePoint2 = (
 function encodeXML2(str2) {
   let ret = "";
   let lastIdx = 0;
-  let match2;
-  while ((match2 = xmlReplacer2.exec(str2)) !== null) {
-    const i = match2.index;
+  let match3;
+  while ((match3 = xmlReplacer2.exec(str2)) !== null) {
+    const i = match3.index;
     const char = str2.charCodeAt(i);
     const next = xmlCodeMap2.get(char);
     if (next !== void 0) {
@@ -199018,15 +199021,15 @@ function encodeXML2(str2) {
 }
 function getEscaper2(regex, map2) {
   return function escape6(data) {
-    let match2;
+    let match3;
     let lastIdx = 0;
     let result = "";
-    while (match2 = regex.exec(data)) {
-      if (lastIdx !== match2.index) {
-        result += data.substring(lastIdx, match2.index);
+    while (match3 = regex.exec(data)) {
+      if (lastIdx !== match3.index) {
+        result += data.substring(lastIdx, match3.index);
       }
-      result += map2.get(match2[0].charCodeAt(0));
-      lastIdx = match2.index + 1;
+      result += map2.get(match3[0].charCodeAt(0));
+      lastIdx = match3.index + 1;
     }
     return result + data.substring(lastIdx);
   };
@@ -200006,8 +200009,8 @@ var CustomElementRegistry = class {
     } : (element) => element.localName === localName;
     registry.set(localName, { Class, check });
     if (waiting.has(localName)) {
-      for (const resolve5 of waiting.get(localName))
-        resolve5(Class);
+      for (const resolve6 of waiting.get(localName))
+        resolve6(Class);
       waiting.delete(localName);
     }
     ownerDocument.querySelectorAll(
@@ -200047,13 +200050,13 @@ var CustomElementRegistry = class {
    */
   whenDefined(localName) {
     const { registry, waiting } = this;
-    return new Promise((resolve5) => {
+    return new Promise((resolve6) => {
       if (registry.has(localName))
-        resolve5(registry.get(localName).Class);
+        resolve6(registry.get(localName).Class);
       else {
         if (!waiting.has(localName))
           waiting.set(localName, []);
-        waiting.get(localName).push(resolve5);
+        waiting.get(localName).push(resolve6);
       }
     });
   }
@@ -201200,11 +201203,11 @@ function parse2(selector) {
 function parseSelector(subselects2, selector, selectorIndex) {
   let tokens = [];
   function getName4(offset) {
-    const match2 = selector.slice(selectorIndex + offset).match(reName);
-    if (!match2) {
+    const match3 = selector.slice(selectorIndex + offset).match(reName);
+    if (!match3) {
       throw new Error(`Expected name, found ${selector.slice(selectorIndex)}`);
     }
-    const [name] = match2;
+    const [name] = match3;
     selectorIndex += offset + name.length;
     return unescapeCSS(name);
   }
@@ -220539,7 +220542,7 @@ function drawnWarnings(svg) {
   if (!m || !/stroke="#FFDD88"/i.test(m[1]) || !/fill="#FFFFCC"/i.test(m[1])) return [];
   return [...m[2].matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((t) => decodeText(t[1]).trim());
 }
-var drawSvg = (engine, source) => muted(() => new Promise((resolve5, reject) => engine.renderToString(source.split(/\r?\n/), resolve5, (message) => reject(new Error(`PlantUML \u6E32\u67D3\u5931\u8D25\uFF1A${message}`)))));
+var drawSvg = (engine, source) => muted(() => new Promise((resolve6, reject) => engine.renderToString(source.split(/\r?\n/), resolve6, (message) => reject(new Error(`PlantUML \u6E32\u67D3\u5931\u8D25\uFF1A${message}`)))));
 var NOTE_HEAD = /^\s*(?:floating )?note\s*(?:left|right)?\b(?:[^:{]*:|\s*(?:\$\S+\s*)*(?:<<.*>>)?\s*(?:#\S+)?\s*$)/i;
 var NOTE_MARK = 40960;
 var INVALID_LINE = "@@@";
@@ -220599,7 +220602,7 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.4.0",
+  version: "3.5.0",
   description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\uFF1B\u5B9A\u7A3F\u540E\u5BFC\u51FA html-style \u98CE\u683C\u7684\u5355\u6587\u4EF6 HTML \u7ED9\u4EBA\u9605\u8BFB\uFF08\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u4E0E\u72B6\u6001\u6807\u7B7E\u3001\u53EF\u7F29\u653E\u5168\u5C4F\u7684 PlantUML \u56FE\u3001\u8868\u683C\u5168\u5C4F\uFF09\uFF0C\u65E0\u5916\u90E8\u4F9D\u8D56\uFF0C\u4E5F\u53EF\u6309\u8981\u6C42\u53D1\u5E03\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\uFF1BAI \u4E0D\u8BFB\u53D6\u4E5F\u4E0D\u4FEE\u6539\u751F\u6210\u7684 HTML\u3002",
   author: {
     name: "Markdown-Publisher contributors"
@@ -220679,27 +220682,39 @@ var MIME2 = {
   mov: "video/quicktime"
 };
 var MAX_EMBED_CHARS = 4e8;
-function prepareMedia(tokens, env, mdPath) {
-  env.media = /* @__PURE__ */ new Map();
-  const cache = /* @__PURE__ */ new Map();
-  let total = 0;
+var ASSETS_DIR = "Assets";
+function localMedia(tokens, mdPath) {
+  const refs3 = [];
   for (const t of tokens) {
     for (const img of t.type === "inline" ? t.children : []) {
       const src = img.type === "image" ? img.attrGet("src") : "";
       if (!src || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(src)) continue;
-      const path = resolve2(dirname3(resolve2(mdPath)), decodeURIComponent(src.replace(/[?#].*$/, "")));
-      if (!existsSync3(path)) throw new Error(`\u56FE\u7247\u6216\u89C6\u9891\u6587\u4EF6\u4E0D\u5B58\u5728\uFF1A${src}\uFF08${path}\uFF09`);
-      const mime = MIME2[extname(path).slice(1).toLowerCase()];
-      if (!mime) throw new Error(`\u4E0D\u652F\u6301\u5D4C\u5165\u7684\u5A92\u4F53\u7C7B\u578B\uFF1A${src}`);
-      if (!cache.has(path)) {
-        const data = readFileSync4(path).toString("base64");
-        if ((total += data.length) > MAX_EMBED_CHARS) throw new Error(`\u5D4C\u5165\u7684\u56FE\u7247\u4E0E\u89C6\u9891\u8D85\u8FC7 ${MAX_EMBED_CHARS / 1e6 * 0.75} MB\uFF0C\u5355\u4E2A HTML \u653E\u4E0D\u4E0B\uFF1A${src}`);
-        cache.set(path, { mime, data });
-      }
-      const media2 = cache.get(path);
-      if (img.meta?.block && !("size" in media2)) media2.size = measureMedia(path, isVideo(src));
-      env.media.set(img, media2);
+      refs3.push({ token: img, src, path: resolve2(dirname3(resolve2(mdPath)), decodeURIComponent(src.replace(/[?#].*$/, ""))) });
     }
+  }
+  return refs3;
+}
+function assetWarning(path, mdPath) {
+  const rel = relative(dirname3(resolve2(mdPath)), path).replace(/\\/g, "/");
+  return rel.startsWith(`${ASSETS_DIR}/`) ? null : `\u672C\u5730\u8D44\u6E90\u5E94\u653E\u5728 .md \u540C\u7EA7\u7684 ${ASSETS_DIR}/ \u91CC\uFF1A${rel}`;
+}
+function prepareMedia(tokens, env, mdPath) {
+  env.media = /* @__PURE__ */ new Map();
+  const cache = /* @__PURE__ */ new Map();
+  let total = 0;
+  for (const { token: img, src, path } of localMedia(tokens, mdPath)) {
+    if (!existsSync3(path)) throw new Error(`\u56FE\u7247\u6216\u89C6\u9891\u6587\u4EF6\u4E0D\u5B58\u5728\uFF1A${src}\uFF08${path}\uFF09`);
+    const mime = MIME2[extname(path).slice(1).toLowerCase()];
+    if (!mime) throw new Error(`\u4E0D\u652F\u6301\u5D4C\u5165\u7684\u5A92\u4F53\u7C7B\u578B\uFF1A${src}`);
+    if (!cache.has(path)) {
+      const data = readFileSync4(path).toString("base64");
+      if ((total += data.length) > MAX_EMBED_CHARS) throw new Error(`\u5D4C\u5165\u7684\u56FE\u7247\u4E0E\u89C6\u9891\u8D85\u8FC7 ${MAX_EMBED_CHARS / 1e6 * 0.75} MB\uFF0C\u5355\u4E2A HTML \u653E\u4E0D\u4E0B\uFF1A${src}`);
+      cache.set(path, { mime, data });
+      env.warnings.add(assetWarning(path, mdPath));
+    }
+    const media2 = cache.get(path);
+    if (img.meta?.block && !("size" in media2)) media2.size = measureMedia(path, isVideo(src));
+    env.media.set(img, media2);
   }
 }
 function page({ title, toc, body, css, source }) {
@@ -220717,8 +220732,8 @@ ${t.style}
 <style id="m2h-presets">
 ${t.presets}
 </style>
-${css ? `<style>
-${css.trim()}
+${css ? `<style data-m2h-src="${escapeHtml2(css.src)}">
+${css.text.trim()}
 </style>
 ` : ""}</head>
 <body>
@@ -220734,16 +220749,22 @@ ${t.script}
 async function renderDocument(text2, { mdPath = "doc.md", outPath = null } = {}) {
   const [front, source] = splitFrontMatter(text2);
   const md = createMd();
-  const env = { front };
+  const env = { front, warnings: /* @__PURE__ */ new Set() };
   const tokens = md.parse(source, env);
   await preparePlantUml(tokens, env);
   prepareMedia(tokens, env, mdPath);
   const body = md.renderer.render(tokens, md.options, env);
   const h1 = tokens.find((t) => t.type === "heading_open" && t.tag === "h1");
   const title = front.title ?? tokens[tokens.indexOf(h1) + 1]?.content ?? basename(mdPath, ".md");
-  const css = front.css ? readFileSync4(resolve2(dirname3(resolve2(mdPath)), front.css), "utf8") : "";
+  let css = null;
+  if (front.css) {
+    const cssPath = resolve2(dirname3(resolve2(mdPath)), front.css);
+    css = { text: readFileSync4(cssPath, "utf8"), src: front.css };
+    env.warnings.add(assetWarning(cssPath, mdPath));
+  }
   const sourceRef = outPath ? relative(dirname3(resolve2(outPath)), resolve2(mdPath)).replace(/\\/g, "/") : basename(mdPath);
-  return page({ title, toc: front.toc ?? [2, 3], body, css, source: sourceRef });
+  const html = page({ title, toc: front.toc ?? [2, 3], body, css, source: sourceRef });
+  return { html, warnings: [...env.warnings].filter(Boolean) };
 }
 
 // src/feishu.mjs
@@ -220841,7 +220862,8 @@ function mediaBlock(token, c) {
   if (!existsSync4(file)) throw new Error(`\u56FE\u7247\u6216\u89C6\u9891\u6587\u4EF6\u4E0D\u5B58\u5728\uFF1A${src}\uFF08${file}\uFF09`);
   const path = relative2(c.dir, file).replace(/\\/g, "/");
   if (/^(\.\.\/|[a-z]:)/i.test(path)) throw new Error(`\u98DE\u4E66\u5BFC\u51FA\u53EA\u652F\u6301 .md \u6240\u5728\u76EE\u5F55\u5185\u7684\u56FE\u7247\u4E0E\u89C6\u9891\uFF1A${src}`);
-  return isVideo(src) ? `<figure view-type="Preview"><source path="@./${escapeHtml2(path)}" name="${escapeHtml2(basename2(path))}"/></figure>` : `<img path="@./${escapeHtml2(path)}"${captionAttr}/>`;
+  const name = ` name="${escapeHtml2(basename2(path))}"`;
+  return isVideo(src) ? `<figure view-type="Preview"><source path="@./${escapeHtml2(path)}"${name}/></figure>` : `<img path="@./${escapeHtml2(path)}"${captionAttr}${name}/>`;
 }
 function paragraph2(node, c) {
   const inline4 = firstInline(node);
@@ -220945,31 +220967,31 @@ function table2(node, c) {
   const title = caption ? `<p>${bold(inlineToken(firstInline(caption).token, c))}</p>` : "";
   return title + tableXml(rows);
 }
-function heatmap(token, attrs, c) {
+function heatmap(token, attrs2, c) {
   const [head, ...rows] = token.content.replace(/\r\n/g, "\n").trim().split("\n").map(csvRow);
-  const plain = +(attrs.plain ?? 0);
-  const bins = String(attrs.bins ?? "").split(",").filter(Boolean).map(Number);
+  const plain = +(attrs2.plain ?? 0);
+  const bins = String(attrs2.bins ?? "").split(",").filter(Boolean).map(Number);
   const cells = rows.map((r) => r.map((v, i) => {
-    const isTotal = r[0] === attrs.total;
+    const isTotal = r[0] === attrs2.total;
     const heat = i > plain && !isTotal && v.trim() && bins.length;
     return { xml: isTotal ? bold(escapeHtml2(v)) : escapeHtml2(v), align: i ? "right" : void 0, color: heat ? HEAT_COLORS[heatLevel(+v, bins) - 1] : void 0 };
   }));
-  const legend = bins.length ? `<p>${attrs.legend ? `${gray(inlineText(attrs.legend, c))} ` : ""}${heatLabels(bins).map((l, i) => `<span background-color="${HEAT_COLORS[i]}"> ${l} </span>`).join(" ")}</p>` : "";
-  if (attrs["row-link"] || attrs["cell-link"]) c.warnings.add("\u70ED\u529B\u8868\u7684\u5355\u5143\u683C\u94FE\u63A5\u4E0D\u5BFC\u51FA");
+  const legend = bins.length ? `<p>${attrs2.legend ? `${gray(inlineText(attrs2.legend, c))} ` : ""}${heatLabels(bins).map((l, i) => `<span background-color="${HEAT_COLORS[i]}"> ${l} </span>`).join(" ")}</p>` : "";
+  if (attrs2["row-link"] || attrs2["cell-link"]) c.warnings.add("\u70ED\u529B\u8868\u7684\u5355\u5143\u683C\u94FE\u63A5\u4E0D\u5BFC\u51FA");
   return tableXml([head.map((h) => ({ xml: escapeHtml2(h) })), ...cells]) + legend;
 }
 function fence3(node, c) {
   const { token } = node;
-  const { lang, attrs } = parseFenceInfo(token.info);
+  const { lang, attrs: attrs2 } = parseFenceInfo(token.info);
   if (lang === "plantuml-include") return "";
-  if (lang === "heatmap") return heatmap(token, attrs, c);
+  if (lang === "heatmap") return heatmap(token, attrs2, c);
   if (["plantuml", "mermaid", "svg"].includes(lang)) {
     const isPlantUml = lang === "plantuml";
     const source = isPlantUml ? c.env.plantuml.get(token).replace(/<\?[^?]*\?>/g, "") : token.content;
-    const caption = attrs.caption ? `<p align="center">${gray(inlineText(attrs.caption, c))}</p>` : "";
+    const caption = attrs2.caption ? `<p align="center">${gray(inlineText(attrs2.caption, c))}</p>` : "";
     return `<whiteboard type="${isPlantUml ? "svg" : lang}">${escapeHtml2(source.trim())}</whiteboard>${caption}`;
   }
-  const title = attrs.title ?? attrs.label;
+  const title = attrs2.title ?? attrs2.label;
   return `<pre lang="${escapeHtml2(CODE_LANGS[lang] ?? lang)}"${title ? ` caption="${escapeHtml2(title)}"` : ""}><code>${escapeHtml2(token.content.replace(/\n$/, ""))}</code></pre>`;
 }
 var containerTitle = (node, name, c) => {
@@ -221034,7 +221056,7 @@ ${tree(tokens).map((n) => block2(n, c)).filter(Boolean).join("\n")}
 }
 
 // src/feishu-hosting.mjs
-import { readFileSync as readFileSync5, rmSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { readFileSync as readFileSync6, rmSync } from "node:fs";
 
 // src/lark.mjs
 import { spawnSync as spawnSync2 } from "node:child_process";
@@ -221052,6 +221074,17 @@ function lark(args, options) {
 ${(stdout + stderr).trim()}`);
   return result.data;
 }
+function quote(path) {
+  if (process.platform !== "win32") return `'${path.replace(/'/g, `'\\''`)}'`;
+  if (/["%]/.test(path)) throw new Error(`\u8DEF\u5F84\u542B " \u6216 %\uFF0C\u65E0\u6CD5\u4EA4\u7ED9 lark-cli\uFF1A${path}`);
+  return `"${path}"`;
+}
+function docRef(link3) {
+  const ref = /^https:\/\/[\w.-]+\/(?:docx|wiki)\/\w+/.exec(link3)?.[0] ?? link3;
+  if (!/^(https:\/\/[\w.-]+\/(docx|wiki)\/)?\w+$/.test(ref)) throw new Error(`\u5E94\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\u94FE\u63A5\u6216 token\uFF1A${link3}`);
+  return ref;
+}
+var fetchDoc = (doc) => lark(`docs +fetch --as user --doc ${docRef(doc)}`, {}).document.content;
 function parentFlag(parent) {
   if (parent === "my_library") return "--parent-position my_library";
   const token = /\/(?:wiki|drive\/folder)\/(\w+)/.exec(parent)?.[1] ?? parent;
@@ -221071,26 +221104,38 @@ function missing(sent, received) {
 }
 function publish(xml, { parent, cwd }) {
   const { document: document2, warnings: warnings2 = [] } = lark(`docs +create --as user --doc-format xml --content - ${parentFlag(parent)}`, { cwd, input: xml });
-  const back = lark(`docs +fetch --as user --doc ${document2.document_id}`, {});
-  return { url: document2.url, problems: [...warnings2, ...missing(xml, back.document.content)] };
+  return { url: document2.url, problems: [...warnings2, ...missing(xml, fetchDoc(document2.document_id))] };
+}
+function overwrite(xml, { doc, cwd }) {
+  const { warnings: warnings2 = [] } = lark(`docs +update --as user --doc ${docRef(doc)} --command overwrite --doc-format xml --content -`, { cwd, input: xml });
+  return { url: doc, problems: [...warnings2, ...missing(xml, fetchDoc(doc))] };
+}
+
+// src/links.mjs
+import { readFileSync as readFileSync5, writeFileSync as writeFileSync2 } from "node:fs";
+var NOTE = "\u98DE\u4E66\u5728\u7EBF\u7248\uFF08\u81EA\u52A8\u7EF4\u62A4\uFF09";
+var linkDef = (label) => new RegExp(`^ {0,3}\\[${label}\\]:[ \\t]*<?([^\\s>]+)>?.*$`, "mi");
+var ANY_LINK_DEF = /^ {0,3}\[feishu-[\w-]+\]:/;
+var readLink = (text2, label) => linkDef(label).exec(text2)?.[1] ?? null;
+function writeLink(mdPath, label, link3) {
+  const text2 = readFileSync5(mdPath, "utf8");
+  const line = `[${label}]: ${link3} "${NOTE}"`;
+  if (readLink(text2, label)) return writeFileSync2(mdPath, text2.replace(linkDef(label), line));
+  const body = text2.trimEnd();
+  const eol = body.includes("\r\n") ? "\r\n" : "\n";
+  const gap = ANY_LINK_DEF.test(body.split(/\r?\n/).pop()) ? eol : eol + eol;
+  writeFileSync2(mdPath, `${body}${gap}${line}${eol}`);
+}
+function wikiToken(link3, what) {
+  const token = /\/wiki\/(\w+)/.exec(link3)?.[1];
+  if (!token) throw new Error(`${what}\u5E94\u4E3A\u77E5\u8BC6\u5E93\u94FE\u63A5\uFF08\u2026/wiki/<token>\uFF09\uFF1A${link3}`);
+  return token;
 }
 
 // src/feishu-hosting.mjs
 var KINDS2 = {
   html: { label: "feishu-html", create: "drive +upload", overwrite: "drive +upload" },
   md: { label: "feishu-md", create: "markdown +create", overwrite: "markdown +overwrite" }
-};
-var linkDef = (label) => new RegExp(`^ {0,3}\\[${label}\\]:[ \\t]*<?([^\\s>]+)>?`, "mi");
-var ANY_LINK_DEF = /^ {0,3}\[feishu-[\w-]+\]:/;
-function quote(path) {
-  if (process.platform !== "win32") return `'${path.replace(/'/g, `'\\''`)}'`;
-  if (/["%]/.test(path)) throw new Error(`\u8DEF\u5F84\u542B " \u6216 %\uFF0C\u65E0\u6CD5\u4EA4\u7ED9 lark-cli\uFF1A${path}`);
-  return `"${path}"`;
-}
-var wikiToken = (link3, what) => {
-  const token = /\/wiki\/(\w+)/.exec(link3)?.[1];
-  if (!token) throw new Error(`${what}\u5E94\u4E3A\u77E5\u8BC6\u5E93\u94FE\u63A5\uFF08\u2026/wiki/<token>\uFF09\uFF1A${link3}`);
-  return token;
 };
 function destination(parent) {
   if (parent === "my_library") return { space: lark("api GET /open-apis/wiki/v2/spaces/my_library --as user").space.space_id, flag: "" };
@@ -221136,23 +221181,17 @@ function fileToken(link3, label) {
   if (node.obj_type !== "file") throw new Error(`[${label}] \u6307\u5411\u7684\u4E0D\u662F\u6587\u4EF6\uFF08${node.obj_type}\uFF09\uFF1A${link3}`);
   return node.obj_token;
 }
-function appendLink(mdPath, label, link3) {
-  const body = readFileSync5(mdPath, "utf8").trimEnd();
-  const eol = body.includes("\r\n") ? "\r\n" : "\n";
-  const gap = ANY_LINK_DEF.test(body.split(/\r?\n/).pop()) ? eol : eol + eol;
-  writeFileSync2(mdPath, `${body}${gap}[${label}]: ${link3} "\u98DE\u4E66\u5728\u7EBF\u7248\uFF08\u81EA\u52A8\u7EF4\u62A4\uFF09"${eol}`);
-}
 function sync(kind, path, mdPath, dest) {
-  const { label, create: create3, overwrite } = KINDS2[kind];
-  const link3 = linkDef(label).exec(readFileSync5(mdPath, "utf8"))?.[1];
+  const { label, create: create3, overwrite: overwrite2 } = KINDS2[kind];
+  const link3 = readLink(readFileSync6(mdPath, "utf8"), label);
   if (!link3) {
     const created = createIn(dest(), create3, path);
-    appendLink(mdPath, label, created.link);
+    writeLink(mdPath, label, created.link);
     return { ...created, created: true };
   }
   try {
     const token = fileToken(link3, label);
-    lark(`${overwrite} --as user --file ${quote(path)} --file-token ${token}`);
+    lark(`${overwrite2} --as user --file ${quote(path)} --file-token ${token}`);
     return { link: link3, token, created: false };
   } catch (err) {
     throw new Error(`${err.message}
@@ -221178,7 +221217,7 @@ function hostDocs(htmlPath, mdPath, { parent }) {
 }
 
 // src/migrate.mjs
-import { readFileSync as readFileSync6, readdirSync as readdirSync2 } from "node:fs";
+import { readFileSync as readFileSync7, readdirSync as readdirSync2 } from "node:fs";
 import { join as join5 } from "node:path";
 var LANG_IDS = {
   "C++": "cpp",
@@ -221250,14 +221289,14 @@ function inline3(node, ctx) {
 function link2(el, ctx) {
   const href = el.getAttribute("href") ?? "";
   const text2 = inline3(el, ctx).trim();
-  let attrs = "";
-  if (el.classList.contains("gdc-link")) attrs = `{.pill${el.dataset.kind ? " ." + el.dataset.kind : ""}}`;
+  let attrs2 = "";
+  if (el.classList.contains("gdc-link")) attrs2 = `{.pill${el.dataset.kind ? " ." + el.dataset.kind : ""}}`;
   if (href.startsWith("#")) {
     const num = ctx.numbers.get(href.slice(1));
     if (num && text2 === num) return `[](${href})`;
   }
   const dest = /[\s()<>]/.test(href) ? `<${href.replace(/>/g, "%3E")}>` : href;
-  return `[${text2}](${dest})${attrs}`;
+  return `[${text2}](${dest})${attrs2}`;
 }
 var inlineText2 = (node, ctx) => inline3(node, ctx).replace(/\s+/g, " ").trim();
 var elements = (node) => [...node.children];
@@ -221348,8 +221387,8 @@ function table3(wrapper, tbl, ctx) {
   const classes = [...cssClasses(wrapper), ...wrapper === tbl ? [] : cssClasses(tbl)].filter((c) => c !== "hs-table" && !DROPPED_CLASSES.has(c)).map((c) => TABLE_CLASS[c] ?? (warn(`\u8868\u683C\u7C7B\u540D .${c} \u6CA1\u6709\u5BF9\u5E94\u7684\u9884\u8BBE\uFF0C\u5DF2\u4E22\u5F03`), null)).filter(Boolean);
   const caption = tbl.querySelector("caption");
   const capText = caption ? inlineText2(caption, ctx) : "";
-  const attrs = classes.length ? `{${classes.map((c) => "." + c).join(" ")}}` : "";
-  if (capText || attrs) lines.unshift(["Table:", capText, attrs].filter(Boolean).join(" "), "");
+  const attrs2 = classes.length ? `{${classes.map((c) => "." + c).join(" ")}}` : "";
+  if (capText || attrs2) lines.unshift(["Table:", capText, attrs2].filter(Boolean).join(" "), "");
   return lines;
 }
 function codeBlock(el, ctx) {
@@ -221381,7 +221420,7 @@ function figure2(el, ctx) {
   const src = img.getAttribute("src") ?? "";
   const svg = src.startsWith("data:image/svg+xml;base64,") ? Buffer.from(src.slice(26), "base64").toString("utf8") : null;
   const alt = img.getAttribute("alt") ?? "";
-  const attrs = `${capText ? ` caption="${capText.replace(/"/g, "'")}"` : ""}${alt && alt !== capText ? ` alt="${alt.replace(/"/g, "'")}"` : ""}`;
+  const attrs2 = `${capText ? ` caption="${capText.replace(/"/g, "'")}"` : ""}${alt && alt !== capText ? ` alt="${alt.replace(/"/g, "'")}"` : ""}`;
   const out = [];
   let source = null;
   const enc = svg && /<\?plantuml-src (\S+)\?>/.exec(svg);
@@ -221406,7 +221445,7 @@ ${source}
     warn("\u6709\u4E00\u5F20\u56FE\u627E\u4E0D\u5230 PlantUML \u6E90\u7801\uFF0C\u6309\u539F\u56FE\u53E6\u5B58");
     return [`<!-- \u7F3A\u5C11\u6E90\u7801\u7684\u56FE\uFF1A${alt} -->`];
   }
-  out.push(...fence4(`plantuml${attrs}`, source));
+  out.push(...fence4(`plantuml${attrs2}`, source));
   return out;
 }
 function cards2(el, ctx) {
@@ -221540,23 +221579,23 @@ function heading3(el, ctx) {
   const text2 = inlineText2(el, ctx);
   if (level === 1) return [`# ${text2}`];
   const num = el.querySelector(".hs-num")?.textContent.trim().replace(/\.$/, "") ?? null;
-  const attrs = [];
+  const attrs2 = [];
   if (num) {
     ctx.counters[level]++;
     ctx.counters.fill(0, level + 1);
     const auto = ctx.counters.slice(2, level + 1).join(".");
-    if (auto !== num) attrs.push(`n="${num}"`);
-  } else attrs.push(".nonum");
+    if (auto !== num) attrs2.push(`n="${num}"`);
+  } else attrs2.push(".nonum");
   const autoId = num ? "s" + num.replace(/\./g, "-") : null;
-  if (el.id && el.id !== autoId) attrs.unshift("#" + el.id);
+  if (el.id && el.id !== autoId) attrs2.unshift("#" + el.id);
   ctx.lastHeadingId = el.id;
   ctx.recordIndex = 0;
-  return [`${"#".repeat(level)} ${text2}${attrs.length ? " {" + attrs.join(" ") + "}" : ""}`];
+  return [`${"#".repeat(level)} ${text2}${attrs2.length ? " {" + attrs2.join(" ") + "}" : ""}`];
 }
 function loadPumls(dir) {
   if (!dir) return [];
   const files = readdirSync2(dir);
-  const read = (f) => readFileSync6(join5(dir, f), "utf8").replace(/\r\n/g, "\n");
+  const read = (f) => readFileSync7(join5(dir, f), "utf8").replace(/\r\n/g, "\n");
   return files.filter((f) => f.endsWith(".puml")).map((f) => {
     const source = read(f);
     const includes = [...source.matchAll(/^!include\s+(\S+)/gm)].map((m) => ({ name: m[1], body: read(m[1]) }));
@@ -221609,6 +221648,113 @@ ${yamlText.trimEnd()}
 
 ` : "";
   return { md: front + out.filter((x) => x.length).map((x) => x.join("\n")).join("\n\n") + "\n", warnings };
+}
+
+// src/pull.mjs
+import { copyFileSync, existsSync as existsSync5, mkdirSync as mkdirSync2, readFileSync as readFileSync8, writeFileSync as writeFileSync3 } from "node:fs";
+import { tmpdir as tmpdir2 } from "node:os";
+import { basename as basename3, dirname as dirname5, extname as extname2, join as join6, resolve as resolve4 } from "node:path";
+var ENTITIES2 = { "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">", "&amp;": "&" };
+var unescape = (s) => s.replace(/&(?:quot|#39|lt|gt|amp);/g, (e) => ENTITIES2[e]);
+var attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, unescape(v)]));
+var fileLink = (link3) => {
+  const url = /^https:\/\/[\w.-]+\/(?:wiki|file)\/\w+/.exec(link3)?.[0];
+  if (!url) throw new Error(`\u5E94\u4E3A\u98DE\u4E66\u77E5\u8BC6\u5E93\u6216\u4E91\u7A7A\u95F4\u6587\u4EF6\u7684\u94FE\u63A5\uFF1A${link3}`);
+  return url;
+};
+function download(link3, dir, name) {
+  lark(`drive +download --as user --url ${fileLink(link3)} --output ${quote(`./${name}`)} --overwrite`, { cwd: dir });
+  return join6(dir, name);
+}
+function references(text2, mdPath) {
+  const [front, source] = splitFrontMatter(text2);
+  const media2 = localMedia(createMd().parse(source, { front }), mdPath).map((r) => r.src);
+  return { media: media2, css: front.css ?? null };
+}
+function htmlResources(html) {
+  const main2 = html.slice(html.indexOf('<main class="hs-doc"'), html.lastIndexOf("</main>"));
+  const media2 = [...main2.matchAll(/<img\b[^>]*>|<script type="application\/octet-stream"[^>]*>([^<]*)<\/script>/g)].map(([tag, script]) => {
+    const a = attrs(tag.slice(0, tag.indexOf(">") + 1));
+    const data = script ?? /^data:[^;]+;base64,(.*)$/.exec(a.src ?? "")?.[1];
+    return data == null ? null : { src: a["data-m2h-src"] ?? null, data: () => Buffer.from(data, "base64") };
+  }).filter(Boolean);
+  const css = /<style data-m2h-src="([^"]*)">\n([\s\S]*?)\n<\/style>/.exec(html) ?? /<style id="m2h-presets">[\s\S]*?<\/style>\n<style()>\n([\s\S]*?)\n<\/style>\n<\/head>/.exec(html);
+  return { media: media2, css: css && { src: css[1] ? unescape(css[1]) : null, data: () => Buffer.from(`${css[2]}
+`) } };
+}
+function docResources(doc, dir) {
+  const media2 = [];
+  for (const [tag, kind] of fetchDoc(doc).matchAll(/<(img|source)\b[^>]*>/g)) {
+    const a = attrs(tag);
+    const token = kind === "img" ? a.src : a.token;
+    if (a.url || !/^\w+$/.test(token ?? "")) continue;
+    const out = `media-${media2.length + 1}`;
+    media2.push({
+      name: a.name ?? null,
+      data: () => readFileSync8(lark(`docs +media-download --as user --token ${token} --output ./${out} --overwrite`, { cwd: dir }).saved_path)
+    });
+  }
+  return { media: media2, css: null };
+}
+function match2(refs3, resources) {
+  const found = /* @__PURE__ */ new Map();
+  const bySrc = resources.filter((r) => r.src);
+  const byName = resources.filter((r) => r.name);
+  const nameOf = (src) => basename3(decodeURIComponent(src.replace(/[?#].*$/, "")));
+  for (const src of new Set(refs3)) {
+    const hit = bySrc.find((r) => r.src === src) ?? byName.find((r) => r.name === nameOf(src));
+    if (hit) found.set(src, hit);
+  }
+  if (found.size === new Set(refs3).size || bySrc.length) return found;
+  if (refs3.length !== resources.length) {
+    throw new Error(`\u6309\u987A\u5E8F\u5BF9\u5E94\u5931\u8D25\uFF1A.md \u5F15\u7528\u4E86 ${refs3.length} \u5904\u672C\u5730\u8D44\u6E90\uFF0C\u6765\u6E90\u91CC\u6709 ${resources.length} \u4E2A\uFF0C\u4E14\u6CA1\u6709\u53EF\u7528\u7684\u8DEF\u5F84\u6216\u6587\u4EF6\u540D\u6807\u8BB0`);
+  }
+  refs3.forEach((src, i) => found.has(src) || found.set(src, resources[i]));
+  return found;
+}
+function sourceOf(text2, from) {
+  if (!from) {
+    const html = readLink(text2, "feishu-html");
+    if (html) return { kind: "html", link: html };
+    const doc = readLink(text2, "feishu-doc");
+    if (doc) return { kind: "doc", link: doc };
+    throw new Error(".md \u672B\u5C3E\u6CA1\u6709 [feishu-html] \u6216 [feishu-doc] \u94FE\u63A5\uFF0C\u7528 --from \u6307\u5B9A\u8D44\u6E90\u6765\u6E90\uFF08\u6258\u7BA1\u7684 HTML \u6216\u53D1\u5E03\u7684\u4E91\u6587\u6863\uFF09");
+  }
+  if (/\/docx\//.test(from)) return { kind: "doc", link: from };
+  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(from, "--from ")}`);
+  return { kind: node.obj_type === "docx" ? "doc" : "html", link: from };
+}
+function place(files, force) {
+  const sameBytes = (a, b) => readFileSync8(a).equals(readFileSync8(b));
+  const todo = files.filter((f) => !existsSync5(f.to) || !sameBytes(f.from, f.to));
+  const conflicts = todo.filter((f) => existsSync5(f.to)).map((f) => f.to);
+  if (conflicts.length && !force) throw new Error(`\u672C\u5730\u5DF2\u6709\u5185\u5BB9\u4E0D\u540C\u7684\u6587\u4EF6\uFF0C\u52A0 --force \u8986\u76D6\uFF1A
+  ${conflicts.join("\n  ")}`);
+  for (const f of todo) {
+    mkdirSync2(dirname5(f.to), { recursive: true });
+    copyFileSync(f.from, f.to);
+  }
+  return todo.map((f) => f.to);
+}
+function pull(mdLink, target, { from = null, cache = null, force = false } = {}) {
+  const dir = resolve4(cache ?? join6(tmpdir2(), "markdown-publisher-pull", fileLink(mdLink).split("/").pop()));
+  mkdirSync2(join6(dir, "assets"), { recursive: true });
+  const cachedMd = download(mdLink, dir, basename3(target));
+  const text2 = readFileSync8(cachedMd, "utf8");
+  const source = sourceOf(text2, from);
+  const res = source.kind === "html" ? htmlResources(readFileSync8(download(source.link, dir, `${basename3(target, extname2(target))}.html`), "utf8")) : docResources(source.link, dir);
+  const refs3 = references(text2, target);
+  const found = match2(refs3.media, res.media);
+  if (refs3.css && res.css) found.set(refs3.css, res.css);
+  const files = [{ from: cachedMd, to: resolve4(target) }];
+  [...found].forEach(([src, r], i) => {
+    const path = decodeURIComponent(src.replace(/[?#].*$/, ""));
+    const cached = join6(dir, "assets", `${i + 1}-${basename3(path)}`);
+    writeFileSync3(cached, r.data());
+    files.push({ from: cached, to: resolve4(dirname5(resolve4(target)), path) });
+  });
+  const missing2 = [.../* @__PURE__ */ new Set([...refs3.media, ...refs3.css ? [refs3.css] : []])].filter((src) => !found.has(src));
+  return { cache: dir, source, written: place(files, force), missing: missing2 };
 }
 
 // src/verify.mjs
@@ -221676,7 +221822,9 @@ var USAGE = `\u7528\u6CD5\uFF1A
   node m2h.mjs build <doc.md> [-o <out.html>] [--offline]
   node m2h.mjs feishu <doc.md> -o <out.xml>
   node m2h.mjs feishu <doc.md> --parent <my_library | \u77E5\u8BC6\u5E93\u8282\u70B9\u6216\u6587\u4EF6\u5939\u7684\u94FE\u63A5 / token>
+  node m2h.mjs feishu <doc.md> --overwrite
   node m2h.mjs check <doc.md>
+  node m2h.mjs pull <\u98DE\u4E66 .md \u94FE\u63A5> <doc.md> [--from <\u6258\u7BA1\u7684 HTML \u6216\u4E91\u6587\u6863\u94FE\u63A5>] [--cache <\u76EE\u5F55>] [--force]
   node m2h.mjs migrate <page.html> <doc.md> [--puml-dir <\u76EE\u5F55>]
   node m2h.mjs verify <\u539F\u9875\u9762.html> <\u5BFC\u51FA\u9875\u9762.html>
   node m2h.mjs render <\u56FE.puml | -> [-o <out.svg>]`;
@@ -221697,10 +221845,11 @@ async function main([command, ...args]) {
     const [input] = args;
     if (!input) throw new Error(USAGE);
     const { feishuHosting } = loadConfig(input);
-    const outPath = out ?? resolve4(input).replace(/\.md$/i, "") + ".html";
-    const html = await renderDocument(readFileSync7(input, "utf8"), { mdPath: input, outPath });
+    const outPath = out ?? resolve5(input).replace(/\.md$/i, "") + ".html";
+    const { html, warnings: warnings2 } = await renderDocument(readFileSync9(input, "utf8"), { mdPath: input, outPath });
+    for (const w of warnings2) console.log(`  \u63D0\u793A\uFF1A${w}`);
     if (command === "check") return console.log(`\u53EF\u4EE5\u5BFC\u51FA\uFF1A${input}`);
-    writeFileSync3(outPath, html);
+    writeFileSync4(outPath, html);
     console.log(`\u5DF2\u5BFC\u51FA ${outPath}\uFF08${kb(html)}\uFF0C${GENERATOR}\uFF09`);
     if (offline || !feishuHosting?.enabled) return;
     try {
@@ -221716,23 +221865,49 @@ async function main([command, ...args]) {
   if (command === "feishu") {
     const out = option(args, "-o");
     const parent = option(args, "--parent");
+    const replace3 = hasFlag(args, "--overwrite");
     const [input] = args;
-    if (!input || !out === !parent) throw new Error(USAGE);
-    const { xml, title, warnings: warnings2 } = await renderFeishu(readFileSync7(input, "utf8"), { mdPath: input });
-    if (out) writeFileSync3(out, xml);
-    const { url, problems } = out ? { url: out, problems: [] } : publish(xml, { parent, cwd: dirname5(resolve4(input)) });
-    console.log(`${out ? "\u5DF2\u5BFC\u51FA" : `\u5DF2\u53D1\u5E03\u201C${title}\u201D`} ${url}\uFF08${kb(xml)}\uFF09`);
+    if (!input || [out, parent, replace3].filter(Boolean).length !== 1) throw new Error(USAGE);
+    const text2 = readFileSync9(input, "utf8");
+    const doc = readLink(text2, "feishu-doc");
+    if (replace3 && !doc) throw new Error(`${input} \u672B\u5C3E\u6CA1\u6709 [feishu-doc] \u94FE\u63A5\uFF0C\u5148\u7528 --parent \u53D1\u5E03\u4E00\u7BC7`);
+    const { xml, title, warnings: warnings2 } = await renderFeishu(text2, { mdPath: input });
+    const cwd = dirname6(resolve5(input));
+    let result = { url: out, problems: [] };
+    if (out) writeFileSync4(out, xml);
+    else if (replace3) result = overwrite(xml, { doc, cwd });
+    else {
+      result = publish(xml, { parent, cwd });
+      writeLink(input, "feishu-doc", result.url);
+    }
+    const { url, problems } = result;
+    console.log(`${out ? "\u5DF2\u5BFC\u51FA" : `\u5DF2${replace3 ? "\u8986\u76D6" : "\u53D1\u5E03"}\u201C${title}\u201D`} ${url}\uFF08${kb(xml)}\uFF09`);
+    if (parent) console.log(`  \u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E [feishu-doc]\uFF0C\u4E4B\u540E\u7528 --overwrite \u539F\u5730\u8986\u76D6`);
     for (const w of warnings2) console.log(`  \u63D0\u793A\uFF1A${w}`);
     for (const p of problems) console.log(`  \u5185\u5BB9\u7F3A\u5931\uFF1A${p}`);
     process.exitCode = problems.length ? 1 : 0;
+    return;
+  }
+  if (command === "pull") {
+    const from = option(args, "--from");
+    const cache = option(args, "--cache");
+    const force = hasFlag(args, "--force");
+    const [link3, target] = args;
+    if (!link3 || !target) throw new Error(USAGE);
+    const r = pull(link3, target, { from, cache, force });
+    console.log(`\u5DF2\u4E0B\u8F7D\u5230\u7F13\u5B58\u76EE\u5F55 ${r.cache}\uFF08\u8D44\u6E90\u6765\u81EA${r.source.kind === "html" ? "\u6258\u7BA1\u7684 HTML" : "\u4E91\u6587\u6863"} ${r.source.link}\uFF09`);
+    console.log(r.written.length ? `\u5DF2\u5199\u5165\uFF1A
+  ${r.written.join("\n  ")}` : "\u672C\u5730\u6587\u4EF6\u5DF2\u662F\u6700\u65B0\uFF0C\u6CA1\u6709\u5199\u5165");
+    for (const src of r.missing) console.log(`  \u7F3A\u5C11\u8D44\u6E90\uFF1A${src}\uFF08\u6765\u6E90\u91CC\u627E\u4E0D\u5230\uFF0C\u9700\u8981\u624B\u52A8\u8865\u4E0A\uFF09`);
+    process.exitCode = r.missing.length ? 1 : 0;
     return;
   }
   if (command === "migrate") {
     const pumlDir = option(args, "--puml-dir");
     const [input, output] = args;
     if (!input || !output) throw new Error(USAGE);
-    const { md, warnings: warnings2 } = convert(readFileSync7(input, "utf8"), { pumlDir });
-    writeFileSync3(output, md);
+    const { md, warnings: warnings2 } = convert(readFileSync9(input, "utf8"), { pumlDir });
+    writeFileSync4(output, md);
     console.log(`\u5DF2\u8F6C\u6362 ${output}\uFF08${kb(md)}\uFF09`);
     for (const w of warnings2) console.log(`  \u8B66\u544A\uFF1A${w}`);
     return;
@@ -221740,7 +221915,7 @@ async function main([command, ...args]) {
   if (command === "verify") {
     const [orig, regen] = args;
     if (!orig || !regen) throw new Error(USAGE);
-    const { ok, report } = compare(readFileSync7(orig, "utf8"), readFileSync7(regen, "utf8"));
+    const { ok, report } = compare(readFileSync9(orig, "utf8"), readFileSync9(regen, "utf8"));
     console.log(`${ok ? "\u4E00\u81F4" : "\u6709\u5DEE\u5F02"}\uFF1A${orig} \u2194 ${regen}
 ${report.join("\n")}`);
     process.exitCode = ok ? 0 : 1;
@@ -221750,10 +221925,10 @@ ${report.join("\n")}`);
     const out = option(args, "-o");
     const [input] = args;
     if (!input || input === "-" && !out) throw new Error(USAGE);
-    const outPath = out ?? resolve4(input).replace(/\.(puml|plantuml|pu|txt)$/i, "") + ".svg";
+    const outPath = out ?? resolve5(input).replace(/\.(puml|plantuml|pu|txt)$/i, "") + ".svg";
     if (!/\.svg$/i.test(outPath)) throw new Error(`\u53EA\u652F\u6301\u8F93\u51FA SVG\uFF1A${outPath}`);
-    const svg = await renderPlantUml(readFileSync7(input === "-" ? 0 : input, "utf8"));
-    writeFileSync3(outPath, svg);
+    const svg = await renderPlantUml(readFileSync9(input === "-" ? 0 : input, "utf8"));
+    writeFileSync4(outPath, svg);
     return console.log(`\u5DF2\u6E32\u67D3 ${outPath}\uFF08${kb(svg)}\uFF09`);
   }
   throw new Error(USAGE);

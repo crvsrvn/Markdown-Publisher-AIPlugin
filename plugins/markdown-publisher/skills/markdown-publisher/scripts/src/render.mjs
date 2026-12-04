@@ -71,31 +71,50 @@ const MIME = {
 // 嵌入数据总量上限（base64 字符数）：整页 HTML 是一个字符串，Node 单个字符串最长约 5.3 亿字符
 const MAX_EMBED_CHARS = 400e6;
 
+// 本地资源统一放在 .md 同级的 Assets/ 里
+export const ASSETS_DIR = 'Assets';
+
+// .md 里引用的本地图片与视频（按出现顺序，同一文件可出现多次）：{ token, src, path }；外链不算
+export function localMedia(tokens, mdPath) {
+  const refs = [];
+  for (const t of tokens) {
+    for (const img of t.type === 'inline' ? t.children : []) {
+      const src = img.type === 'image' ? img.attrGet('src') : '';
+      if (!src || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(src)) continue;
+      refs.push({ token: img, src, path: resolve(dirname(resolve(mdPath)), decodeURIComponent(src.replace(/[?#].*$/, ''))) });
+    }
+  }
+  return refs;
+}
+
+// 不在 Assets/ 里的本地资源只提示，不阻止导出
+function assetWarning(path, mdPath) {
+  const rel = relative(dirname(resolve(mdPath)), path).replace(/\\/g, '/');
+  return rel.startsWith(`${ASSETS_DIR}/`) ? null : `本地资源应放在 .md 同级的 ${ASSETS_DIR}/ 里：${rel}`;
+}
+
 // 本地图片与视频嵌入 HTML（base64），独占一段的再测出让其中文字接近正文字号的默认宽高；外链不嵌入
 function prepareMedia(tokens, env, mdPath) {
   env.media = new Map();
   const cache = new Map();
   let total = 0;
-  for (const t of tokens) {
-    for (const img of t.type === 'inline' ? t.children : []) {
-      const src = img.type === 'image' ? img.attrGet('src') : '';
-      if (!src || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(src)) continue;
-      const path = resolve(dirname(resolve(mdPath)), decodeURIComponent(src.replace(/[?#].*$/, '')));
-      if (!existsSync(path)) throw new Error(`图片或视频文件不存在：${src}（${path}）`);
-      const mime = MIME[extname(path).slice(1).toLowerCase()];
-      if (!mime) throw new Error(`不支持嵌入的媒体类型：${src}`);
-      if (!cache.has(path)) {
-        const data = readFileSync(path).toString('base64');
-        if ((total += data.length) > MAX_EMBED_CHARS) throw new Error(`嵌入的图片与视频超过 ${MAX_EMBED_CHARS / 1e6 * 0.75} MB，单个 HTML 放不下：${src}`);
-        cache.set(path, { mime, data });
-      }
-      const media = cache.get(path);
-      if (img.meta?.block && !('size' in media)) media.size = measureMedia(path, isVideo(src));
-      env.media.set(img, media);
+  for (const { token: img, src, path } of localMedia(tokens, mdPath)) {
+    if (!existsSync(path)) throw new Error(`图片或视频文件不存在：${src}（${path}）`);
+    const mime = MIME[extname(path).slice(1).toLowerCase()];
+    if (!mime) throw new Error(`不支持嵌入的媒体类型：${src}`);
+    if (!cache.has(path)) {
+      const data = readFileSync(path).toString('base64');
+      if ((total += data.length) > MAX_EMBED_CHARS) throw new Error(`嵌入的图片与视频超过 ${MAX_EMBED_CHARS / 1e6 * 0.75} MB，单个 HTML 放不下：${src}`);
+      cache.set(path, { mime, data });
+      env.warnings.add(assetWarning(path, mdPath));
     }
+    const media = cache.get(path);
+    if (img.meta?.block && !('size' in media)) media.size = measureMedia(path, isVideo(src));
+    env.media.set(img, media);
   }
 }
 
+// css：{ text, src }，src 是文件头 css 的原值，pull 按它还原样式文件
 function page({ title, toc, body, css, source }) {
   const t = template();
   return `<!doctype html>
@@ -111,7 +130,7 @@ ${t.style}
 <style id="m2h-presets">
 ${t.presets}
 </style>
-${css ? `<style>\n${css.trim()}\n</style>\n` : ''}</head>
+${css ? `<style data-m2h-src="${escapeHtml(css.src)}">\n${css.text.trim()}\n</style>\n` : ''}</head>
 <body>
 <main class="hs-doc" data-toc-levels="${toc.join(',')}">
 ${body.trim()}
@@ -123,18 +142,24 @@ ${t.script}
 `;
 }
 
-// mdPath：Markdown 文件路径；outPath：导出的 HTML 路径（HTML 里记下源文件相对它的路径）
+// mdPath：Markdown 文件路径；outPath：导出的 HTML 路径（HTML 里记下源文件相对它的路径）。返回 { html, warnings }
 export async function renderDocument(text, { mdPath = 'doc.md', outPath = null } = {}) {
   const [front, source] = splitFrontMatter(text);
   const md = createMd();
-  const env = { front };
+  const env = { front, warnings: new Set() };
   const tokens = md.parse(source, env);
   await preparePlantUml(tokens, env);
   prepareMedia(tokens, env, mdPath);
   const body = md.renderer.render(tokens, md.options, env);
   const h1 = tokens.find(t => t.type === 'heading_open' && t.tag === 'h1');
   const title = front.title ?? tokens[tokens.indexOf(h1) + 1]?.content ?? basename(mdPath, '.md');
-  const css = front.css ? readFileSync(resolve(dirname(resolve(mdPath)), front.css), 'utf8') : '';
+  let css = null;
+  if (front.css) {
+    const cssPath = resolve(dirname(resolve(mdPath)), front.css);
+    css = { text: readFileSync(cssPath, 'utf8'), src: front.css };
+    env.warnings.add(assetWarning(cssPath, mdPath));
+  }
   const sourceRef = outPath ? relative(dirname(resolve(outPath)), resolve(mdPath)).replace(/\\/g, '/') : basename(mdPath);
-  return page({ title, toc: front.toc ?? [2, 3], body, css, source: sourceRef });
+  const html = page({ title, toc: front.toc ?? [2, 3], body, css, source: sourceRef });
+  return { html, warnings: [...env.warnings].filter(Boolean) };
 }

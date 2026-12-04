@@ -14,6 +14,23 @@ export function lark(args, options) {
   return result.data;
 }
 
+// lark-cli 经 shell 调用：Windows 的 cmd 只认双引号，且双引号内仍会展开 %VAR%
+export function quote(path) {
+  if (process.platform !== 'win32') return `'${path.replace(/'/g, `'\\''`)}'`;
+  if (/["%]/.test(path)) throw new Error(`路径含 " 或 %，无法交给 lark-cli：${path}`);
+  return `"${path}"`;
+}
+
+// 云文档链接（…/docx/<id> 或 …/wiki/<token>，去掉查询串）或 token；拼进命令前校验字符
+export function docRef(link) {
+  const ref = /^https:\/\/[\w.-]+\/(?:docx|wiki)\/\w+/.exec(link)?.[0] ?? link;
+  if (!/^(https:\/\/[\w.-]+\/(docx|wiki)\/)?\w+$/.test(ref)) throw new Error(`应为飞书云文档链接或 token：${link}`);
+  return ref;
+}
+
+// 云文档的 XML 正文
+export const fetchDoc = doc => lark(`docs +fetch --as user --doc ${docRef(doc)}`, {}).document.content;
+
 // 父级：my_library（个人文档库）、知识库节点或文件夹的链接 / token
 function parentFlag(parent) {
   if (parent === 'my_library') return '--parent-position my_library';
@@ -42,6 +59,11 @@ function missing(sent, received) {
 // cwd 是 .md 所在目录，XML 里的本地图片路径相对它；XML 走标准输入，不落临时文件
 export function publish(xml, { parent, cwd }) {
   const { document, warnings = [] } = lark(`docs +create --as user --doc-format xml --content - ${parentFlag(parent)}`, { cwd, input: xml });
-  const back = lark(`docs +fetch --as user --doc ${document.document_id}`, {});
-  return { url: document.url, problems: [...warnings, ...missing(xml, back.document.content)] };
+  return { url: document.url, problems: [...warnings, ...missing(xml, fetchDoc(document.document_id))] };
+}
+
+// 整篇覆盖已有云文档（评论、文档里另加的内容都会丢），同样回读校验
+export function overwrite(xml, { doc, cwd }) {
+  const { warnings = [] } = lark(`docs +update --as user --doc ${docRef(doc)} --command overwrite --doc-format xml --content -`, { cwd, input: xml });
+  return { url: doc, problems: [...warnings, ...missing(xml, fetchDoc(doc))] };
 }

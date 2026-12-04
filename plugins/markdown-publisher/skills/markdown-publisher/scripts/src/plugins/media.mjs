@@ -30,6 +30,7 @@ export default function media(md) {
     const size = media?.size;
     const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
     let inner;
+    // 嵌入的数据都带上 .md 里写的原路径（data-m2h-src），pull 从 HTML 取回资源时按它还原文件
     if (isVideo(src)) {
       const alt = self.renderInlineAsText(token.children ?? [], opts, env);
       const label = alt ? ` aria-label="${escapeHtml(alt)}"` : '';
@@ -37,12 +38,15 @@ export default function media(md) {
         // 嵌入的视频：数据放在不执行的 script 里，页面脚本在视频接近视口时转成 Blob 地址
         const id = `hs-media-${(env.mediaCount = (env.mediaCount ?? 0) + 1)}`;
         inner = `<video data-hs-src="${id}"${dims} controls preload="metadata"${label}></video>`
-          + `<script type="application/octet-stream" id="${id}" data-type="${media.mime}">${media.data}</script>`;
+          + `<script type="application/octet-stream" id="${id}" data-type="${media.mime}" data-m2h-src="${escapeHtml(src)}">${media.data}</script>`;
       } else {
         inner = `<video src="${escapeHtml(src)}"${dims} controls preload="metadata"${label}></video>`;
       }
     } else {
-      if (media) token.attrSet('src', `data:${media.mime};base64,${media.data}`);
+      if (media) {
+        token.attrSet('src', `data:${media.mime};base64,${media.data}`);
+        token.attrSet('data-m2h-src', src);
+      }
       if (size) { token.attrSet('width', String(size.width)); token.attrSet('height', String(size.height)); }
       inner = image(tokens, idx, opts, env, self);
     }

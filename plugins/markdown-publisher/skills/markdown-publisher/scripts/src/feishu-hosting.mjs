@@ -1,26 +1,11 @@
 // 把导出的 HTML 和源 .md 托管到飞书知识库：首次上传后在 .md 末尾写入链接定义，之后按链接原地覆盖，链接不变
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { lark } from './lark.mjs';
+import { readFileSync, rmSync } from 'node:fs';
+import { lark, quote } from './lark.mjs';
+import { readLink, wikiToken, writeLink } from './links.mjs';
 
 const KINDS = {
   html: { label: 'feishu-html', create: 'drive +upload', overwrite: 'drive +upload' },
   md: { label: 'feishu-md', create: 'markdown +create', overwrite: 'markdown +overwrite' },
-};
-// 正文不引用的链接定义不会被渲染，写进 .md 不改变导出结果
-const linkDef = label => new RegExp(`^ {0,3}\\[${label}\\]:[ \\t]*<?([^\\s>]+)>?`, 'mi');
-const ANY_LINK_DEF = /^ {0,3}\[feishu-[\w-]+\]:/;
-
-// lark-cli 经 shell 调用：Windows 的 cmd 只认双引号，且双引号内仍会展开 %VAR%
-function quote(path) {
-  if (process.platform !== 'win32') return `'${path.replace(/'/g, `'\\''`)}'`;
-  if (/["%]/.test(path)) throw new Error(`路径含 " 或 %，无法交给 lark-cli：${path}`);
-  return `"${path}"`;
-}
-
-const wikiToken = (link, what) => {
-  const token = /\/wiki\/(\w+)/.exec(link)?.[1];
-  if (!token) throw new Error(`${what}应为知识库链接（…/wiki/<token>）：${link}`);
-  return token;
 };
 
 // 父级：my_library（个人文档库根目录）或知识库节点链接
@@ -78,21 +63,13 @@ function fileToken(link, label) {
   return node.obj_token;
 }
 
-// 每新建一个就立即写入链接，后续步骤失败时重跑也不会重复上传
-function appendLink(mdPath, label, link) {
-  const body = readFileSync(mdPath, 'utf8').trimEnd();
-  const eol = body.includes('\r\n') ? '\r\n' : '\n';
-  const gap = ANY_LINK_DEF.test(body.split(/\r?\n/).pop()) ? eol : eol + eol;
-  writeFileSync(mdPath, `${body}${gap}[${label}]: ${link} "飞书在线版（自动维护）"${eol}`);
-}
-
-// 有链接就原地覆盖，没有就新建
+// 有链接就原地覆盖，没有就新建；每新建一个就立即写入链接，后续步骤失败时重跑也不会重复上传
 function sync(kind, path, mdPath, dest) {
   const { label, create, overwrite } = KINDS[kind];
-  const link = linkDef(label).exec(readFileSync(mdPath, 'utf8'))?.[1];
+  const link = readLink(readFileSync(mdPath, 'utf8'), label);
   if (!link) {
     const created = createIn(dest(), create, path);
-    appendLink(mdPath, label, created.link);
+    writeLink(mdPath, label, created.link);
     return { ...created, created: true };
   }
   try {

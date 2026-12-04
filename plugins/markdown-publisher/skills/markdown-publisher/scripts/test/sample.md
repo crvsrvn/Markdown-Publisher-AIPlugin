@@ -92,11 +92,11 @@ desc: 简介内容
 
 ## 图片与视频
 
-![架构图](img/arch.png "独占一段的图片进图表视窗")
+![架构图](Assets/arch.png "独占一段的图片进图表视窗")
 
-![演示视频](media/clip.mp4)
+![演示视频](Assets/clip.mp4)
 
-行内图片 ![图标](img/icon.png) 保持行内，宽度不超过正文。
+行内图片 ![图标](Assets/icon.png) 保持行内，宽度不超过正文。
 
 ## GitHub 提示语法
 

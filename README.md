@@ -4,8 +4,9 @@
 
 - 让 AI（Claude Code / Codex）用 Markdown 读写文档，定稿后导出单文件 HTML 给人阅读
     - AI 只读写 Markdown，省 token；HTML 带右侧大纲、自动编号、提示块与状态标签，双击即可打开，不依赖外部服务
-    - 可按要求发布为飞书云文档（需要飞书官方 `lark-cli`，以用户身份登录），发布后自动回读校验
+    - 可按要求发布为飞书云文档（需要飞书官方 `lark-cli`，以用户身份登录），发布后自动回读校验；链接写入 `.md` 末尾，之后可用 `feishu --overwrite` 原地覆盖
     - 可按项目托管到飞书知识库：在工程里放一个 `markdown-publisher.json`，写入 `{ "feishuHosting": { "enabled": true, "parent": "my_library" } }`，之后 `build` 会把 HTML 和 `.md` 都上传、删除本地 HTML，再在 `.md` 末尾写入两个飞书链接；以后再导出时原地覆盖，链接不变。`parent` 也可以是知识库节点链接，此时每次托管后会整理该节点的子目录：HTML 和飞书云文档在上、`.md` 在下，各自按修改时间从新到旧，其他节点排在最后；`build --offline` 跳过上传
+    - 本地 `.md` 丢了时，`pull` 从飞书取回 `.md`，并从托管的 HTML 或云文档里取回它引用的图片、视频（与原文件逐字节一致），放回 `.md` 引用的位置；本地资源统一放在 `.md` 同级的 `Assets/` 里
     - 内置纯 JS 的 PlantUML 引擎：文档里的图导出时渲染，回答里也能单独画图
 - 需要 Node.js 18+
 
