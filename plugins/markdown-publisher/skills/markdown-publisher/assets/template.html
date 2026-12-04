@@ -25,20 +25,18 @@
   --hs-quote-bg: #EEF2F5;
   --hs-row-alt: #F9FAFB;
   --hs-plate: #FFFFFF;
-  /* ID 色板：同前缀的编号同色，按出现顺序循环取色 */
-  --hs-c1: #DC2626;
+  /* ID 色板：同前缀的编号同色，按出现顺序循环取色；不含红色（只用于问题）和紫色 */
   --hs-c2: #C2410C;
   --hs-c3: #A16207;
   --hs-c4: #15803D;
   --hs-c5: #0E7490;
   --hs-c6: #2563EB;
-  --hs-c7: #7C3AED;
-  /* 语义色：说明 / 通过 / 注意 / 风险 / 要点 / 备注 */
+  /* 语义色：说明蓝 / 通过绿 / 注意黄（次高优先级）/ 风险红（只用于问题）/ 要点橙（最高优先级）/ 备注灰 */
   --hs-info: #2563EB;
   --hs-ok: #15803D;
-  --hs-warn: #B45309;
+  --hs-warn: #A16207;
   --hs-danger: #DC2626;
-  --hs-key: #7C3AED;
+  --hs-key: #C2410C;
   --hs-mute: #6B7686;
   --hs-syn-kw: #9B2F7A;
   --hs-syn-type: #1E6A86;
@@ -103,18 +101,16 @@
     --hs-code-text: #D3DBE6;
     --hs-quote-bg: #162029;
     --hs-row-alt: #19212B;
-    --hs-c1: #F87171;
     --hs-c2: #FB923C;
     --hs-c3: #FACC15;
     --hs-c4: #4ADE80;
     --hs-c5: #22D3EE;
     --hs-c6: #60A5FA;
-    --hs-c7: #A78BFA;
     --hs-info: #7AA7FF;
     --hs-ok: #6FD08C;
-    --hs-warn: #F2B25C;
+    --hs-warn: #FACC15;
     --hs-danger: #F87171;
-    --hs-key: #B79CFF;
+    --hs-key: #FB923C;
     --hs-mute: #8A95A5;
     --hs-syn-kw: #E08AC6;
     --hs-syn-type: #6CB8D4;
@@ -141,18 +137,16 @@
   --hs-code-text: #D3DBE6;
   --hs-quote-bg: #162029;
   --hs-row-alt: #19212B;
-  --hs-c1: #F87171;
   --hs-c2: #FB923C;
   --hs-c3: #FACC15;
   --hs-c4: #4ADE80;
   --hs-c5: #22D3EE;
   --hs-c6: #60A5FA;
-  --hs-c7: #A78BFA;
   --hs-info: #7AA7FF;
   --hs-ok: #6FD08C;
-  --hs-warn: #F2B25C;
+  --hs-warn: #FACC15;
   --hs-danger: #F87171;
-  --hs-key: #B79CFF;
+  --hs-key: #FB923C;
   --hs-mute: #8A95A5;
   --hs-syn-kw: #E08AC6;
   --hs-syn-type: #6CB8D4;
@@ -167,13 +161,11 @@
 /* 色与图标的映射：ID 色 data-hue，语义 data-kind，图标 data-icon */
 :where(.hs-callout) { --c: var(--hs-info); --icon: var(--hs-i-info); }
 :where(.hs-tag, .hs-mark) { --c: var(--hs-mute); }
-[data-hue="1"] { --hue: var(--hs-c1); }
 [data-hue="2"] { --hue: var(--hs-c2); }
 [data-hue="3"] { --hue: var(--hs-c3); }
 [data-hue="4"] { --hue: var(--hs-c4); }
 [data-hue="5"] { --hue: var(--hs-c5); }
 [data-hue="6"] { --hue: var(--hs-c6); }
-[data-hue="7"] { --hue: var(--hs-c7); }
 [data-kind="info"] { --c: var(--hs-info); --icon: var(--hs-i-info); }
 [data-kind="tip"] { --c: var(--hs-ok); --icon: var(--hs-i-tip); }
 [data-kind="ok"] { --c: var(--hs-ok); --icon: var(--hs-i-ok); }
@@ -431,7 +423,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
     <p class="hs-callout-title">文档说明</p>
     <dl class="hs-kv">
       <dt>用途</dt><dd>这一页本身就是模板：复制 <code>hs-style</code>、<code>hs-script</code> 与两处标记，只替换正文。</dd>
-      <dt>颜色</dt><dd>语义色固定：说明蓝、通过绿、注意琥珀、风险红、要点紫、备注灰；行内编号按前缀自动着色。</dd>
+      <dt>颜色</dt><dd>语义色固定：说明蓝、通过绿、注意黄、风险红（只用于问题）、要点橙、备注灰；行内编号按前缀自动着色。</dd>
     </dl>
   </blockquote>
 
@@ -469,7 +461,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
 
   <h2 id="s3"><span class="hs-num">3.</span>标记与原生增强<a class="hs-anchor" href="#s3" aria-label="本节链接">#</a></h2>
   <h3 id="s3-1"><span class="hs-num">3.1</span>状态、记号与 ID<a class="hs-anchor" href="#s3-1" aria-label="本节链接">#</a></h3>
-  <p>状态词用标签：<span class="hs-tag" data-kind="ok">已修</span> <span class="hs-tag" data-kind="warn">未做</span> <span class="hs-tag" data-kind="danger">已删除</span> <span class="hs-tag" data-kind="info">新增</span>。图例符号用记号：<span class="hs-mark" data-kind="ok" title="承接">=</span> 承接、<span class="hs-mark" data-kind="warn" title="换表达">≈</span> 换表达、<span class="hs-mark" data-kind="danger" title="缺口">△</span> 缺口。行内 ID 自动着色，同前缀同色：<code>RT-01</code>、<code>RT-02</code>、<code>SW-R1.7</code>、<code>G15</code>。</p>
+  <p>状态词用标签：<span class="hs-tag" data-kind="ok">已修</span> <span class="hs-tag" data-kind="warn">未做</span> <span class="hs-tag" data-kind="muted">已删除</span> <span class="hs-tag" data-kind="info">新增</span>。图例符号用记号：<span class="hs-mark" data-kind="ok" title="承接">=</span> 承接、<span class="hs-mark" data-kind="warn" title="换表达">≈</span> 换表达、<span class="hs-mark" data-kind="danger" title="缺口">△</span> 缺口。行内 ID 自动着色，同前缀同色：<code>RT-01</code>、<code>RT-02</code>、<code>SW-R1.7</code>、<code>G15</code>。</p>
   <blockquote class="hs-callout" data-kind="warn">
     <p class="hs-callout-title">注意</p>
     <p>能用原生 HTML / CSS 实现的交互，不要再写脚本。颜色必须编码含义，不做纯装饰。</p>
@@ -509,8 +501,8 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
   };
 
   // ---------- ID 标记：行内 code 形如 RT-01 / SW-R1.7 / G15 时着色，同前缀同色 ----------
-  // 取色从蓝色开始、红色排最后：文档常只有一种前缀，红色是“风险”的语义色，不能让编号默认显示成红色
-  const HUE_ORDER = [6, 5, 7, 4, 3, 2, 1];
+  // 取色从蓝色开始：红色只用于问题，编号不用；也不用紫色
+  const HUE_ORDER = [6, 5, 4, 3, 2];
   const markIds = () => {
     const ID = /^[A-Z]{1,4}(?:-[A-Z]{1,3})?-?\d+(?:\.\d+)*$/;
     const hues = new Map();

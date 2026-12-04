@@ -7,7 +7,7 @@ import { isVideo } from './plugins/media.mjs';
 import { preparePlantUml, splitFrontMatter } from './render.mjs';
 import { KINDS, escapeHtml as esc, parseFenceInfo } from './util.mjs';
 
-const COLORS = { info: 'blue', tip: 'green', ok: 'green', warn: 'orange', danger: 'red', key: 'purple', muted: 'gray' };
+const COLORS = { info: 'blue', tip: 'green', ok: 'green', warn: 'yellow', danger: 'red', key: 'orange', muted: 'gray' };
 const EMOJIS = { info: '📝', tip: '💡', ok: '✅', warn: '❗', danger: '🚫', key: '📌', muted: '💬' };
 const HEAT_COLORS = ['light-yellow', 'light-orange', 'yellow', 'orange', 'red'];
 const CODE_LANGS = { cs: 'csharp', ps1: 'powershell', sh: 'bash', py: 'python', js: 'javascript', ts: 'typescript', jsonl: 'json', text: 'plaintext', '': 'plaintext' };
