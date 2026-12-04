@@ -315,10 +315,14 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
 .hs-doc tbody tr:nth-child(even) { background: var(--hs-row-alt); }
 .hs-doc tbody tr:hover { background: color-mix(in srgb, var(--hs-accent) 7%, transparent); }
 .hs-doc tbody tr:last-child td { border-bottom: 0; }
-.hs-doc td:first-child > code:only-child { white-space: nowrap; }
-/* 首列最多占表宽一半：自然排版超过一半时脚本加 .is-capped，首列定为一半宽并允许换行（压过 .lead 等的不换行） */
-.hs-doc .hs-table.is-capped :is(th, td):first-child { width: 50%; white-space: normal; }
-.hs-doc .hs-table.is-capped td:first-child > code:only-child { white-space: normal; }
+.hs-doc tr:not(.hs-cont) > td:first-child > code:only-child { white-space: nowrap; }
+/* 合并单元格（^^）：底色固定，不随所在行的斑马纹与悬停变化；右侧补竖线，并到最后一行的不画底线 */
+.hs-doc td[rowspan] { background: var(--hs-surface); border-right: 1px solid var(--hs-line-soft); }
+.hs-doc td.hs-span-end { border-bottom: 0; }
+/* 首列最多占表宽一半：自然排版超过一半时脚本加 .is-capped，首列定为一半宽并允许换行（压过 .lead 等的不换行）。
+   .hs-cont 行的首列已被上方的合并单元格占住，行里第一个 td 是第二列 */
+.hs-doc .hs-table.is-capped :is(th:first-child, tr:not(.hs-cont) > td:first-child) { width: 50%; white-space: normal; }
+.hs-doc .hs-table.is-capped tr:not(.hs-cont) > td:first-child > code:only-child { white-space: normal; }
 /* 网页全屏（图表与表格共用）：用 fixed 浮层铺满当前窗口，不调用浏览器全屏，视口不变，页面其余部分不重排。
    浮层强制去掉外边距，不受所在上下文（如 details 子元素的边距）影响 */
 :is(.hs-zoom, .hs-table-box).is-full { margin: 0 !important; }

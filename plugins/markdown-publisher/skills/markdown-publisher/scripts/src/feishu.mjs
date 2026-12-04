@@ -201,22 +201,23 @@ function definitions(node, c) {
   return xml;
 }
 
-// 按各列最长内容分配列宽，总宽不超过正文
+// 按各列最长内容分配列宽，总宽不超过正文；rows 的每格带 col（所在列，合并单元格让行里的格子少于列数）
 function colgroup(rows) {
   const textWidth = xml => [...xml.replace(/<[^>]+>/g, '').replace(/&\w+;/g, '_')].reduce((n, ch) => n + (ch > '\xff' ? 2 : 1), 0);
-  const weights = rows[0].map((_, i) => Math.min(80, Math.max(8, ...rows.map(r => textWidth(r[i] ?? '')))));
+  const weights = rows[0].map((_, i) => Math.min(80, Math.max(8, ...rows.flat().filter(cell => cell.col === i).map(cell => textWidth(cell.xml)))));
   const sum = weights.reduce((a, b) => a + b, 0);
   const total = Math.min(PAGE_WIDTH, sum * 9 + weights.length * 24);
   return `<colgroup>${weights.map(w => `<col width="${Math.max(MIN_COL_WIDTH, Math.round(total * w / sum))}"/>`).join('')}</colgroup>`;
 }
 
-const cellXml = (tag, { xml, align, color, media = '' }) =>
-  `<${tag}${color ? ` background-color="${color}"` : ''}><p${align ? ` align="${align}"` : ''}>${xml}</p>${media}</${tag}>`;
+const cellXml = (tag, { xml, align, color, rowspan, media = '' }) =>
+  `<${tag}${color ? ` background-color="${color}"` : ''}${rowspan ? ` rowspan="${rowspan}"` : ''}><p${align ? ` align="${align}"` : ''}>${xml}</p>${media}</${tag}>`;
 
-// rows：单元格 { xml, align, color, media } 的二维数组，首行是表头
+// rows：单元格 { xml, align, color, rowspan, media, col } 的二维数组，首行是表头；col 缺省时按格子顺序
 function tableXml([head, ...body]) {
   const row = (tag, cells) => `<tr>${cells.map(cell => cellXml(tag, cell)).join('')}</tr>`;
-  return `<table>${colgroup([head, ...body].map(r => r.map(cell => cell.xml)))}`
+  const withCol = r => r.map((cell, i) => ({ col: i, ...cell }));
+  return `<table>${colgroup([head, ...body].map(withCol))}`
     + `<thead>${row('th', head.map(cell => ({ ...cell, color: 'light-gray' })))}</thead>`
     + `<tbody>${body.map(r => row('td', r)).join('')}</tbody></table>`;
 }
@@ -227,7 +228,8 @@ function table(node, c) {
   const rows = node.children.filter(n => n !== caption).flatMap(n => n.children).map((tr, r) => tr.children.map((cell, i) => {
     const xml = inlineToken(firstInline(cell).token, c);
     const align = /text-align:(right|center)/.exec(cell.token.attrGet('style') ?? '')?.[1];
-    return { xml: lead && r > 0 && i === 0 && xml ? bold(xml) : xml, align, media: flushMedia(c) };
+    const col = cell.token.meta?.col ?? i;   // 合并单元格（^^）让行里的格子少于列数，按记下的列号
+    return { xml: lead && r > 0 && col === 0 && xml ? bold(xml) : xml, align, rowspan: cell.token.attrGet('rowspan'), media: flushMedia(c), col };
   }));
   const title = caption ? `<p>${bold(inlineToken(firstInline(caption).token, c))}</p>` : '';
   return title + tableXml(rows);

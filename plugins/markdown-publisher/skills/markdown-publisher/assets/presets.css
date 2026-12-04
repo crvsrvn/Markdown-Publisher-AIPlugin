@@ -18,8 +18,8 @@
 .hs-doc .qa > dt { color: var(--hs-accent); }
 @media (max-width: 899.98px) { .hs-doc .qa { grid-template-columns: minmax(0, 1fr); } }
 
-/* 表格变体：首列加粗不换行 */
-.hs-doc .lead td:first-child { font-weight: 700; white-space: nowrap; }
+/* 表格变体：首列加粗不换行（.hs-cont 行的首列是上方的合并单元格，行里第一个 td 是第二列） */
+.hs-doc .lead tr:not(.hs-cont) > td:first-child { font-weight: 700; white-space: nowrap; }
 .hs-doc .lead td { min-width: 120px; }
 
 /* 卡片网格 */

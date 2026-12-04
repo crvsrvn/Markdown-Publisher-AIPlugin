@@ -148,16 +148,32 @@ function deflist(el, ctx) {
   return out;
 }
 
+// 表体的 rowspan 展开成 ^^ 格子：spans[列] 是这一列还要往下并的行数
+function bodyRows(rows, cell) {
+  const spans = [];
+  return rows.map(r => {
+    const out = [], cells = [...r.children];
+    for (let col = 0; cells.length || spans.slice(col).some(Boolean); col++) {
+      if (spans[col] > 0) { spans[col]--; out.push('^^'); continue; }
+      const c = cells.shift();
+      out.push(c ? cell(c) : ' ');
+      spans[col] = c ? Math.max(0, (+c.getAttribute('rowspan') || 1) - 1) : 0;
+    }
+    return out;
+  });
+}
+
 function table(wrapper, tbl, ctx) {
   const rows = [...tbl.querySelectorAll('tr')];
   const cell = c => inlineText(c, ctx).replace(/\|/g, '\\|') || ' ';
   const head = rows[0];
   const body = rows.slice(1);
-  if (rows.some(r => [...r.children].some(c => c.hasAttribute('colspan') || c.hasAttribute('rowspan')))) warn('表格有合并单元格，GFM 无法表达');
+  if (rows.some(r => [...r.children].some(c => c.hasAttribute('colspan')))) warn('表格有横向合并的单元格（colspan），GFM 无法表达');
+  if ([...head.children].some(c => c.hasAttribute('rowspan'))) warn('表头有纵向合并的单元格（rowspan），只有表体能用 ^^ 合并');
   const lines = [
     '| ' + [...head.children].map(cell).join(' | ') + ' |',
     '|' + [...head.children].map(() => '---').join('|') + '|',
-    ...body.map(r => '| ' + [...r.children].map(cell).join(' | ') + ' |'),
+    ...bodyRows(body, cell).map(r => '| ' + r.join(' | ') + ' |'),
   ];
   const classes = [...cssClasses(wrapper), ...(wrapper === tbl ? [] : cssClasses(tbl))]
     .filter(c => c !== 'hs-table' && !DROPPED_CLASSES.has(c))

@@ -90,6 +90,39 @@ function tableCaptions(state) {
   }
 }
 
+// 表体单元格只写 ^^：并入上方同列最近的普通单元格（rowspan），自身不输出。
+// 首列被并掉的行加 .hs-cont，样式里“首列”的规则据此跳过这些行；并到表体最后一行的单元格加 .hs-span-end；
+// 留下的单元格在 meta.col 记所在列，供飞书导出计算列宽
+const MERGE_UP = '^^';
+function tableRowspans(state) {
+  const t = state.tokens;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i].type !== 'tbody_open') continue;
+    const anchors = [];                     // 各列最近的普通单元格：{ token, row 所在行, lastRow 并到的最后一行 }
+    const merged = [];                      // 被并掉的 td_open 下标
+    let tr = null, row = -1, col = 0, j = i + 1;
+    for (; t[j].type !== 'tbody_close'; j++) {
+      if (t[j].type === 'tr_open') { tr = t[j]; row++; col = 0; continue; }
+      if (t[j].type !== 'td_open') continue;
+      if (t[j + 1].content.trim() === MERGE_UP) {
+        const anchor = anchors[col];
+        if (!anchor) throw new Error(`第 ${tr.map[0] + 1} 行第 ${col + 1} 列的 ^^ 上方没有可合并的单元格`);
+        anchor.token.attrSet('rowspan', String(row - anchor.row + 1));
+        anchor.lastRow = row;
+        merged.push(j);
+        if (col === 0) tr.attrJoin('class', 'hs-cont');
+      } else {
+        t[j].meta = { ...t[j].meta, col };
+        anchors[col] = { token: t[j], row, lastRow: row };
+      }
+      col++;
+    }
+    for (const a of anchors) if (a && a.lastRow > a.row && a.lastRow === row) a.token.attrJoin('class', 'hs-span-end');
+    for (const k of merged.reverse()) t.splice(k, 3);   // td_open、inline、td_close
+    i = j - merged.length * 3;
+  }
+}
+
 // :::qa / :::src / :::muted：不生成外层元素，把类名加到容器里第一个块元素上
 const CLASS_WRAPS = ['qa', 'src', 'muted', 'lead'];
 function classWraps(state) {
@@ -131,7 +164,8 @@ export default function blocks(md) {
   md.core.ruler.after('hs-heading-attrs', 'hs-callouts', callouts);
   md.core.ruler.after('hs-callouts', 'hs-callout-kv', calloutKv);
   md.core.ruler.after('hs-callout-kv', 'hs-table-captions', tableCaptions);
-  md.core.ruler.after('hs-table-captions', 'hs-class-wraps', classWraps);
+  md.core.ruler.after('hs-table-captions', 'hs-table-rowspans', tableRowspans);
+  md.core.ruler.after('hs-table-rowspans', 'hs-class-wraps', classWraps);
   md.core.ruler.after('hs-class-wraps', 'hs-meta', metaLine);
 
   md.renderer.rules.table_open = (tokens, idx) => {

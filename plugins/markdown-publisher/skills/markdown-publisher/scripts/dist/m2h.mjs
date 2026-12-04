@@ -192524,6 +192524,40 @@ function tableCaptions(state) {
     i -= 3;
   }
 }
+var MERGE_UP = "^^";
+function tableRowspans(state) {
+  const t = state.tokens;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i].type !== "tbody_open") continue;
+    const anchors = [];
+    const merged = [];
+    let tr = null, row = -1, col = 0, j = i + 1;
+    for (; t[j].type !== "tbody_close"; j++) {
+      if (t[j].type === "tr_open") {
+        tr = t[j];
+        row++;
+        col = 0;
+        continue;
+      }
+      if (t[j].type !== "td_open") continue;
+      if (t[j + 1].content.trim() === MERGE_UP) {
+        const anchor = anchors[col];
+        if (!anchor) throw new Error(`\u7B2C ${tr.map[0] + 1} \u884C\u7B2C ${col + 1} \u5217\u7684 ^^ \u4E0A\u65B9\u6CA1\u6709\u53EF\u5408\u5E76\u7684\u5355\u5143\u683C`);
+        anchor.token.attrSet("rowspan", String(row - anchor.row + 1));
+        anchor.lastRow = row;
+        merged.push(j);
+        if (col === 0) tr.attrJoin("class", "hs-cont");
+      } else {
+        t[j].meta = { ...t[j].meta, col };
+        anchors[col] = { token: t[j], row, lastRow: row };
+      }
+      col++;
+    }
+    for (const a of anchors) if (a && a.lastRow > a.row && a.lastRow === row) a.token.attrJoin("class", "hs-span-end");
+    for (const k of merged.reverse()) t.splice(k, 3);
+    i = j - merged.length * 3;
+  }
+}
 var CLASS_WRAPS = ["qa", "src", "muted", "lead"];
 function classWraps(state) {
   const t = state.tokens;
@@ -192561,7 +192595,8 @@ function blocks(md) {
   md.core.ruler.after("hs-heading-attrs", "hs-callouts", callouts);
   md.core.ruler.after("hs-callouts", "hs-callout-kv", calloutKv);
   md.core.ruler.after("hs-callout-kv", "hs-table-captions", tableCaptions);
-  md.core.ruler.after("hs-table-captions", "hs-class-wraps", classWraps);
+  md.core.ruler.after("hs-table-captions", "hs-table-rowspans", tableRowspans);
+  md.core.ruler.after("hs-table-rowspans", "hs-class-wraps", classWraps);
   md.core.ruler.after("hs-class-wraps", "hs-meta", metaLine);
   md.renderer.rules.table_open = (tokens, idx) => {
     const cls = ["hs-table", ...tokens[idx].meta?.classes ?? []].join(" ");
@@ -220564,7 +220599,7 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.3.2",
+  version: "3.4.0",
   description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\uFF1B\u5B9A\u7A3F\u540E\u5BFC\u51FA html-style \u98CE\u683C\u7684\u5355\u6587\u4EF6 HTML \u7ED9\u4EBA\u9605\u8BFB\uFF08\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u4E0E\u72B6\u6001\u6807\u7B7E\u3001\u53EF\u7F29\u653E\u5168\u5C4F\u7684 PlantUML \u56FE\u3001\u8868\u683C\u5168\u5C4F\uFF09\uFF0C\u65E0\u5916\u90E8\u4F9D\u8D56\uFF0C\u4E5F\u53EF\u6309\u8981\u6C42\u53D1\u5E03\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\uFF1BAI \u4E0D\u8BFB\u53D6\u4E5F\u4E0D\u4FEE\u6539\u751F\u6210\u7684 HTML\u3002",
   author: {
     name: "Markdown-Publisher contributors"
@@ -220887,15 +220922,16 @@ function definitions(node, c) {
 }
 function colgroup(rows) {
   const textWidth = (xml) => [...xml.replace(/<[^>]+>/g, "").replace(/&\w+;/g, "_")].reduce((n, ch) => n + (ch > "\xFF" ? 2 : 1), 0);
-  const weights = rows[0].map((_, i) => Math.min(80, Math.max(8, ...rows.map((r) => textWidth(r[i] ?? "")))));
+  const weights = rows[0].map((_, i) => Math.min(80, Math.max(8, ...rows.flat().filter((cell) => cell.col === i).map((cell) => textWidth(cell.xml)))));
   const sum = weights.reduce((a, b) => a + b, 0);
   const total = Math.min(PAGE_WIDTH, sum * 9 + weights.length * 24);
   return `<colgroup>${weights.map((w) => `<col width="${Math.max(MIN_COL_WIDTH, Math.round(total * w / sum))}"/>`).join("")}</colgroup>`;
 }
-var cellXml = (tag, { xml, align, color, media: media2 = "" }) => `<${tag}${color ? ` background-color="${color}"` : ""}><p${align ? ` align="${align}"` : ""}>${xml}</p>${media2}</${tag}>`;
+var cellXml = (tag, { xml, align, color, rowspan, media: media2 = "" }) => `<${tag}${color ? ` background-color="${color}"` : ""}${rowspan ? ` rowspan="${rowspan}"` : ""}><p${align ? ` align="${align}"` : ""}>${xml}</p>${media2}</${tag}>`;
 function tableXml([head, ...body]) {
   const row = (tag, cells) => `<tr>${cells.map((cell) => cellXml(tag, cell)).join("")}</tr>`;
-  return `<table>${colgroup([head, ...body].map((r) => r.map((cell) => cell.xml)))}<thead>${row("th", head.map((cell) => ({ ...cell, color: "light-gray" })))}</thead><tbody>${body.map((r) => row("td", r)).join("")}</tbody></table>`;
+  const withCol = (r) => r.map((cell, i) => ({ col: i, ...cell }));
+  return `<table>${colgroup([head, ...body].map(withCol))}<thead>${row("th", head.map((cell) => ({ ...cell, color: "light-gray" })))}</thead><tbody>${body.map((r) => row("td", r)).join("")}</tbody></table>`;
 }
 function table2(node, c) {
   const caption = node.children.find((n) => n.type === "caption");
@@ -220903,7 +220939,8 @@ function table2(node, c) {
   const rows = node.children.filter((n) => n !== caption).flatMap((n) => n.children).map((tr, r) => tr.children.map((cell, i) => {
     const xml = inlineToken(firstInline(cell).token, c);
     const align = /text-align:(right|center)/.exec(cell.token.attrGet("style") ?? "")?.[1];
-    return { xml: lead && r > 0 && i === 0 && xml ? bold(xml) : xml, align, media: flushMedia(c) };
+    const col = cell.token.meta?.col ?? i;
+    return { xml: lead && r > 0 && col === 0 && xml ? bold(xml) : xml, align, rowspan: cell.token.attrGet("rowspan"), media: flushMedia(c), col };
   }));
   const title = caption ? `<p>${bold(inlineToken(firstInline(caption).token, c))}</p>` : "";
   return title + tableXml(rows);
@@ -221279,16 +221316,34 @@ function deflist(el, ctx) {
   }
   return out;
 }
+function bodyRows(rows, cell) {
+  const spans = [];
+  return rows.map((r) => {
+    const out = [], cells = [...r.children];
+    for (let col = 0; cells.length || spans.slice(col).some(Boolean); col++) {
+      if (spans[col] > 0) {
+        spans[col]--;
+        out.push("^^");
+        continue;
+      }
+      const c = cells.shift();
+      out.push(c ? cell(c) : " ");
+      spans[col] = c ? Math.max(0, (+c.getAttribute("rowspan") || 1) - 1) : 0;
+    }
+    return out;
+  });
+}
 function table3(wrapper, tbl, ctx) {
   const rows = [...tbl.querySelectorAll("tr")];
   const cell = (c) => inlineText2(c, ctx).replace(/\|/g, "\\|") || " ";
   const head = rows[0];
   const body = rows.slice(1);
-  if (rows.some((r) => [...r.children].some((c) => c.hasAttribute("colspan") || c.hasAttribute("rowspan")))) warn("\u8868\u683C\u6709\u5408\u5E76\u5355\u5143\u683C\uFF0CGFM \u65E0\u6CD5\u8868\u8FBE");
+  if (rows.some((r) => [...r.children].some((c) => c.hasAttribute("colspan")))) warn("\u8868\u683C\u6709\u6A2A\u5411\u5408\u5E76\u7684\u5355\u5143\u683C\uFF08colspan\uFF09\uFF0CGFM \u65E0\u6CD5\u8868\u8FBE");
+  if ([...head.children].some((c) => c.hasAttribute("rowspan"))) warn("\u8868\u5934\u6709\u7EB5\u5411\u5408\u5E76\u7684\u5355\u5143\u683C\uFF08rowspan\uFF09\uFF0C\u53EA\u6709\u8868\u4F53\u80FD\u7528 ^^ \u5408\u5E76");
   const lines = [
     "| " + [...head.children].map(cell).join(" | ") + " |",
     "|" + [...head.children].map(() => "---").join("|") + "|",
-    ...body.map((r) => "| " + [...r.children].map(cell).join(" | ") + " |")
+    ...bodyRows(body, cell).map((r) => "| " + r.join(" | ") + " |")
   ];
   const classes = [...cssClasses(wrapper), ...wrapper === tbl ? [] : cssClasses(tbl)].filter((c) => c !== "hs-table" && !DROPPED_CLASSES.has(c)).map((c) => TABLE_CLASS[c] ?? (warn(`\u8868\u683C\u7C7B\u540D .${c} \u6CA1\u6709\u5BF9\u5E94\u7684\u9884\u8BBE\uFF0C\u5DF2\u4E22\u5F03`), null)).filter(Boolean);
   const caption = tbl.querySelector("caption");
