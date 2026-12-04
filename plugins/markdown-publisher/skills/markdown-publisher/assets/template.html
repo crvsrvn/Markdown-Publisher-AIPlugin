@@ -509,6 +509,8 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
   };
 
   // ---------- ID 标记：行内 code 形如 RT-01 / SW-R1.7 / G15 时着色，同前缀同色 ----------
+  // 取色从蓝色开始、红色排最后：文档常只有一种前缀，红色是“风险”的语义色，不能让编号默认显示成红色
+  const HUE_ORDER = [6, 5, 7, 4, 3, 2, 1];
   const markIds = () => {
     const ID = /^[A-Z]{1,4}(?:-[A-Z]{1,3})?-?\d+(?:\.\d+)*$/;
     const hues = new Map();
@@ -516,7 +518,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
       const text = code.textContent.trim();
       if (code.closest('pre') || code.children.length || !ID.test(text)) return;
       const prefix = text.replace(/-?[\d.]+$/, '');
-      if (!hues.has(prefix)) hues.set(prefix, hues.size % 7 + 1);
+      if (!hues.has(prefix)) hues.set(prefix, HUE_ORDER[hues.size % HUE_ORDER.length]);
       code.classList.add('hs-id');
       code.dataset.hue = hues.get(prefix);
     });
