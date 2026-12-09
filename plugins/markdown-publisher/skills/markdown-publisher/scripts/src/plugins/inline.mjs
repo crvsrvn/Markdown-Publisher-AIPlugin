@@ -70,10 +70,10 @@ export default function inline(md) {
     return name === 'kbd' ? '</kbd>' : name === 'icon' ? '' : '</span>';
   };
 
-  // 外链统一在新标签打开
+  // 离开本页的链接（外链、相对路径的其他文档）统一在新标签打开；页内锚点 #… 仍在本页跳转
   const linkOpen = md.renderer.rules.link_open ?? ((t, i, o, e, self) => self.renderToken(t, i, o));
   md.renderer.rules.link_open = (tokens, idx, opts, env, self) => {
-    if (/^https?:/.test(tokens[idx].attrGet('href') ?? '')) {
+    if (!/^(#|$)/.test(tokens[idx].attrGet('href') ?? '')) {
       tokens[idx].attrSet('target', '_blank');
       tokens[idx].attrSet('rel', 'noopener noreferrer');
     }
