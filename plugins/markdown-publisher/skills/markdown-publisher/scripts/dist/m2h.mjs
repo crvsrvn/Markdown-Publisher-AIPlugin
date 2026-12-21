@@ -220602,7 +220602,7 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.6.2",
+  version: "3.7.0",
   description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\uFF1B\u5B9A\u7A3F\u540E\u5BFC\u51FA html-style \u98CE\u683C\u7684\u5355\u6587\u4EF6 HTML \u7ED9\u4EBA\u9605\u8BFB\uFF08\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u4E0E\u72B6\u6001\u6807\u7B7E\u3001\u53EF\u7F29\u653E\u5168\u5C4F\u7684 PlantUML \u56FE\u3001\u8868\u683C\u5168\u5C4F\uFF09\uFF0C\u65E0\u5916\u90E8\u4F9D\u8D56\uFF0C\u4E5F\u53EF\u6309\u8981\u6C42\u53D1\u5E03\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\uFF1BAI \u4E0D\u8BFB\u53D6\u4E5F\u4E0D\u4FEE\u6539\u751F\u6210\u7684 HTML\u3002",
   author: {
     name: "Markdown-Publisher contributors"
@@ -221158,12 +221158,34 @@ function children({ space, parent }) {
   } while (page2);
   return nodes;
 }
+function planMoves(nodes) {
+  const groups = [[], [], []];
+  for (const node of nodes) groups[group(node)].push(node);
+  const [docs, markdown, others] = groups;
+  const ranks = /* @__PURE__ */ new Map();
+  for (let index2 = docs.length - 1; index2 >= 0; index2--) {
+    const node = docs[index2];
+    if (node.obj_type !== "file") continue;
+    const name = node.title.replace(/\.html?$/i, "");
+    if (!ranks.has(name)) ranks.set(name, []);
+    ranks.get(name).push(index2);
+  }
+  const matched = [];
+  const unmatched = [];
+  for (const node of markdown) {
+    const rank = ranks.get(node.title.replace(/\.md$/i, ""))?.pop();
+    if (rank === void 0) unmatched.push(node);
+    else matched[rank] = node;
+  }
+  const order = [...docs, ...matched.filter(Boolean), ...unmatched, ...others];
+  let kept = 0;
+  for (const node of nodes) {
+    if (node === order[kept]) kept++;
+  }
+  return order.slice(kept);
+}
 function sortChildren(dest) {
-  const nodes = children(dest);
-  const order = [...nodes].sort((a, b) => group(a) - group(b) || (group(a) < 2 ? b.obj_edit_time - a.obj_edit_time : 0));
-  const start = order.findIndex((node, i) => node !== nodes[i]);
-  if (start < 0) return;
-  for (const node of order.slice(start)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+  for (const node of planMoves(children(dest))) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
 }
 function createIn({ space, flag }, command, path) {
   const { file_token, url } = lark(`${command} --as user --file ${quote(path)}`);

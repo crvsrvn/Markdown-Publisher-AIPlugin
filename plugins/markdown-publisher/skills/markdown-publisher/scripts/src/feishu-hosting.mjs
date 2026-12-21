@@ -35,14 +35,38 @@ function children({ space, parent }) {
   return nodes;
 }
 
-// 知识库移动接口不能指定位置，移到同一父节点会排到末尾：保留已排好的前缀，其余按目标顺序依次移动
-// 组内按最后修改时间从新到旧（覆盖上传也会刷新），其他节点保持原有相对顺序
+// 保留 HTML 和云文档的手动顺序。同名文件按出现次序配对，未配对的 Markdown 保持相对顺序排在组尾。
+export function planMoves(nodes) {
+  const groups = [[], [], []];
+  for (const node of nodes) groups[group(node)].push(node);
+  const [docs, markdown, others] = groups;
+  const ranks = new Map();
+  for (let index = docs.length - 1; index >= 0; index--) {
+    const node = docs[index];
+    if (node.obj_type !== 'file') continue;
+    const name = node.title.replace(/\.html?$/i, '');
+    if (!ranks.has(name)) ranks.set(name, []);
+    ranks.get(name).push(index);
+  }
+  const matched = [];
+  const unmatched = [];
+  for (const node of markdown) {
+    const rank = ranks.get(node.title.replace(/\.md$/i, ''))?.pop();
+    if (rank === undefined) unmatched.push(node);
+    else matched[rank] = node;
+  }
+  const order = [...docs, ...matched.filter(Boolean), ...unmatched, ...others];
+
+  // 只能移到末尾，未移动的节点必然构成目标前缀。在原序列中贪心匹配最长的这种子序列，剩余节点各移一次即最少。
+  let kept = 0;
+  for (const node of nodes) {
+    if (node === order[kept]) kept++;
+  }
+  return order.slice(kept);
+}
+
 function sortChildren(dest) {
-  const nodes = children(dest);
-  const order = [...nodes].sort((a, b) => group(a) - group(b) || (group(a) < 2 ? b.obj_edit_time - a.obj_edit_time : 0));
-  const start = order.findIndex((node, i) => node !== nodes[i]);
-  if (start < 0) return;
-  for (const node of order.slice(start)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+  for (const node of planMoves(children(dest))) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
 }
 
 // 先上传到云空间根目录，再移入知识库
