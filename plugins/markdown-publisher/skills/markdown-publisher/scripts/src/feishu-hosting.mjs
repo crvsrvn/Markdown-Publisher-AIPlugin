@@ -35,10 +35,12 @@ function children({ space, parent }) {
   return nodes;
 }
 
-// 保留 HTML 和云文档的手动顺序。同名文件按出现次序配对，未配对的 Markdown 保持相对顺序排在组尾。
-export function planMoves(nodes) {
+// 本次新建的节点（created 是它们的 node_token）排到组内最前，其余 HTML 和云文档保留手动顺序。
+// 同名文件按出现次序配对，未配对的 Markdown 保持相对顺序排在组尾。
+export function planMoves(nodes, created = []) {
+  const isNew = node => created.includes(node.node_token);
   const groups = [[], [], []];
-  for (const node of nodes) groups[group(node)].push(node);
+  for (const node of [...nodes.filter(isNew), ...nodes.filter(node => !isNew(node))]) groups[group(node)].push(node);
   const [docs, markdown, others] = groups;
   const ranks = new Map();
   for (let index = docs.length - 1; index >= 0; index--) {
@@ -65,8 +67,8 @@ export function planMoves(nodes) {
   return order.slice(kept);
 }
 
-function sortChildren(dest) {
-  for (const node of planMoves(children(dest))) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+function sortChildren(dest, created) {
+  for (const node of planMoves(children(dest), created)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
 }
 
 // 先上传到云空间根目录，再移入知识库
@@ -117,7 +119,8 @@ export function hostDocs(htmlPath, mdPath, { parent }) {
   // 个人文档库根目录里还有用户自己的文档，不整理；排序只影响观感，失败不算托管失败
   let sortError = null;
   if (parent !== 'my_library') {
-    try { sortChildren(dest()); } catch (err) { sortError = err.message; }
+    const created = [html, md].filter(file => file.created).map(file => wikiToken(file.link, ''));
+    try { sortChildren(dest(), created); } catch (err) { sortError = err.message; }
   }
   return { html, md, sortError };
 }
