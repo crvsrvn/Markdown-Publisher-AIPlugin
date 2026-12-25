@@ -230,6 +230,12 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
 .hs-num { margin-right: .4em; font-variant-numeric: tabular-nums; }
 .hs-anchor { margin-left: .4em; color: var(--hs-faint); font-weight: 400; text-decoration: none; opacity: 0; }
 .hs-doc :is(h2, h3, h4, h5, h6):hover .hs-anchor, .hs-anchor:focus-visible { opacity: 1; }
+/* 章节折叠：标题左侧页边的三角按钮，展开时朝下，折叠时朝右 */
+.hs-fold { position: absolute; left: -24px; display: grid; place-items: center; width: 20px; height: 1.4em; padding: 0; font: inherit; color: var(--hs-faint); background: none; border: 0; cursor: pointer; }
+.hs-fold::before { content: ""; border-top: 7px solid currentColor; border-inline: 5px solid transparent; transition: transform .15s; }
+.hs-fold[aria-expanded="false"] { color: var(--hs-accent); }
+.hs-fold[aria-expanded="false"]::before { transform: rotate(-90deg); }
+.hs-fold:hover { color: var(--hs-accent); }
 
 .hs-doc p { margin: 0 0 14px; }
 .hs-doc :is(ul, ol) { margin: 0 0 14px; padding-left: 1.6em; }
@@ -392,6 +398,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
 @media (max-width: 899.98px) {
   .hs-doc { padding-block: 28px 96px; }
   .hs-doc :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 64px; }
+  .hs-fold { left: -16px; width: 16px; }
   .hs-doc h1 { font-size: 25px; }
   .hs-doc h2 { font-size: 21px; }
   .hs-doc :is(dl, dl.hs-kv) { grid-template-columns: minmax(0, 1fr); }
@@ -403,7 +410,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
   .hs-scrim { position: fixed; inset: 0; z-index: 19; background: rgba(0, 0, 0, .28); }
 }
 @media (min-width: 900px) { .hs-scrim { display: none; } }
-@media (prefers-reduced-motion: reduce) { .hs-toc, .hs-code > summary::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hs-toc, .hs-code > summary::before, .hs-fold::before { transition: none; } }
 </style>
 
 <style>
@@ -495,7 +502,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const plainLabel = h => {
     const label = h.cloneNode(true);
-    label.querySelectorAll('.hs-anchor').forEach(n => n.remove());
+    label.querySelectorAll('.hs-anchor, .hs-fold').forEach(n => n.remove());
     label.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
     return label;
   };
@@ -514,6 +521,70 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
       code.classList.add('hs-id');
       code.dataset.hue = hues.get(prefix);
     });
+  };
+
+  // ---------- 章节折叠：h2～h6 都能折叠，范围到同一容器里下一个同级或更高级标题为止 ----------
+  // 章节内容包进 .hs-sec，折叠时设 hidden="until-found"：浏览器页内查找仍能搜到，命中时自动展开
+  const isFolded = el => !!el.closest('.hs-sec[hidden]');
+  const bindSections = () => {
+    const TITLES = 'h2, h3, h4, h5, h6';
+    const setters = new Map();              // .hs-sec → 展开 / 折叠它的函数
+    // 元素开始的章节级别，0 表示普通内容；条目卡片取卡片标题的级别，脚注不属于任何章节
+    const levelOf = el => {
+      if (el.matches('.footnotes-sep, .footnotes')) return 1;
+      const h = el.matches('.hs-rec') ? el.querySelector(TITLES) : el.matches(TITLES) ? el : null;
+      return h ? +h.tagName[1] : 0;
+    };
+    const addToggle = (h, sec) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hs-fold';
+      const set = open => {
+        if (open) sec.removeAttribute('hidden');
+        else sec.setAttribute('hidden', 'until-found');
+        btn.setAttribute('aria-expanded', String(open));
+        btn.title = open ? '折叠本节' : '展开本节';
+        btn.setAttribute('aria-label', btn.title);
+        doc.dispatchEvent(new Event('hs-fold'));
+      };
+      btn.addEventListener('click', () => set(sec.hasAttribute('hidden')));
+      h.prepend(btn);
+      setters.set(sec, set);
+      set(true);
+    };
+    const heads = [...doc.querySelectorAll(TITLES)].filter(h => !h.closest('figure'));
+    new Set(heads.map(h => h.parentElement)).forEach(box => {
+      const path = [];                      // 当前所在的各级章节，由外到内
+      const own = [];
+      [...box.children].forEach(el => {
+        const level = levelOf(el);
+        while (level && path.length && path[path.length - 1].level >= level) path.pop();
+        if (path.length) path[path.length - 1].sec.append(el);
+        if (!el.matches(TITLES)) return;
+        const sec = document.createElement('div');
+        sec.className = 'hs-sec';
+        el.after(sec);
+        path.push({ level, sec });
+        own.push([el, sec]);
+      });
+      own.forEach(([h, sec]) => { if (sec.children.length) addToggle(h, sec); else sec.remove(); });
+    });
+    doc.addEventListener('beforematch', e => setters.get(e.target)?.(true));
+
+    // 跳转到页内目标前，展开目标所在的各级章节；目标是标题时连它自己的章节一起展开。返回目标原先是否被折叠
+    const reveal = hash => {
+      const target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return null;
+      const folded = isFolded(target);
+      for (let sec = target.closest('.hs-sec'); sec; sec = sec.parentElement.closest('.hs-sec')) if (sec.hidden) setters.get(sec)(true);
+      if (target.matches(TITLES) && target.nextElementSibling?.hidden) setters.get(target.nextElementSibling)?.(true);
+      return folded ? target : null;
+    };
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (a) reveal(a.getAttribute('href'));
+    });
+    addEventListener('hashchange', () => reveal(location.hash)?.scrollIntoView());
   };
 
   // ---------- 右侧大纲：从标题生成条目，每条记录父条目与所属的第一层条目 ----------
@@ -577,16 +648,17 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
   };
 
   // 阅读位置：越过阅读线（视口 30% 处）的最后一个标题，还没读到任何标题时为 -1；
-  // 滚到页底时取视口内最后一个标题，保证末尾章节也能成为当前位置
+  // 滚到页底时取视口内最后一个标题，保证末尾章节也能成为当前位置；折叠起来的标题没有位置，跳过
   const locateHeading = items => {
     const line = Math.max(96, innerHeight * 0.3);
     let idx = -1;
     for (let i = 0; i < items.length; i++) {
+      if (isFolded(items[i].head)) continue;
       if (items[i].head.getBoundingClientRect().top <= line) idx = i; else break;
     }
     if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
       for (let i = items.length - 1; i > idx; i--) {
-        if (items[i].head.getBoundingClientRect().top < innerHeight) return i;
+        if (!isFolded(items[i].head) && items[i].head.getBoundingClientRect().top < innerHeight) return i;
       }
     }
     return idx;
@@ -643,7 +715,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
       queued = false;
       if (pinned >= 0) {
         const t = items[pinned].head.getBoundingClientRect().top;
-        if (t < -40 || t > innerHeight) pinned = -1;
+        if (t < -40 || t > innerHeight || isFolded(items[pinned].head)) pinned = -1;
       }
       const idx = pinned >= 0 ? pinned : locateHeading(items);
       if (idx === current) return;
@@ -666,12 +738,15 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
     addEventListener('wheel', unpin, { passive: true });
     addEventListener('touchstart', unpin, { passive: true });
     addEventListener('keydown', unpin);
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+    const queueSpy = () => { if (!queued) { queued = true; requestAnimationFrame(spy); } };
+    addEventListener('scroll', queueSpy, { passive: true });
+    doc.addEventListener('hs-fold', queueSpy);
     render();
     spy();
   };
 
   markIds();
+  bindSections();
   const levels =(doc.dataset.tocLevels || '2,3').split(',').map(n => 'h' + n.trim()).join(',');
   const heads = [...doc.querySelectorAll(levels)].filter(h => !h.closest('figure, details, .hs-no-toc'));
   if (heads.length) {
@@ -911,6 +986,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
       // 尺寸变化（含拖动外框）后在下一个任务里重新适应，避免在 ResizeObserver 回调内改尺寸
       let last = '', pending = 0;
       new ResizeObserver(() => {
+        if (!frame.clientWidth) return;     // 被折叠，展开后尺寸不变，不用重算
         const key = frame.clientWidth + 'x' + frame.clientHeight;
         if (key === last) return;
         last = key;
@@ -984,6 +1060,7 @@ body { margin: 0; background: var(--hs-bg); color: var(--hs-text); font: 16px/1.
     const head = t.querySelector('table')?.rows[0];
     if (!head || head.cells.length < 2) return;
     const capFirstColumn = () => {
+      if (!t.clientWidth) return;           // 被折叠
       t.classList.remove('is-capped');
       t.classList.toggle('is-capped', head.cells[0].offsetWidth > head.offsetWidth / 2);
     };
