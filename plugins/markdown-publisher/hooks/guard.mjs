@@ -10,6 +10,10 @@ const SOURCE = /<meta name="m2h-source" content="([^"]*)"/;
 const ALLOWED_COMMANDS = /^(ls|dir|rm|del|mv|move|cp|copy|start|explorer|open|xdg-open|stat|touch|Remove-Item|Move-Item|Copy-Item|Rename-Item|Invoke-Item|Get-ChildItem|Test-Path|ii)$/i;
 // git 只放行不输出文件内容的子命令（diff、show、blame 等会打印内容，不放行）
 const ALLOWED_GIT = /^(add|rm|mv|status|commit|restore|checkout|reset|stash|ls-files|check-ignore)$/;
+// p4 同理：只放行登记和搁置，print、diff、annotate、describe 等会打印内容，不放行
+const ALLOWED_P4 = /^(add|edit|reopen|shelve)$/;
+// p4 子命令之前、带单独参数的全局选项（如 -C utf8 -Q cp936）
+const P4_OPTION_WITH_VALUE = /^-[bcCdDEFHLpPQruvxz]$/;
 
 function head(file) {
   const fd = openSync(file, 'r');
@@ -52,6 +56,13 @@ function deny(hit) {
   }));
 }
 
+// 跳过全局选项，取 p4 的子命令
+function p4Command(words) {
+  let i = 1;
+  while (words[i]?.startsWith('-')) i += P4_OPTION_WITH_VALUE.test(words[i]) ? 2 : 1;
+  return words[i] ?? '';
+}
+
 // 命令行：按 && || ; | 拆段，含生成 HTML 的段只允许文件操作类命令或本插件脚本
 function checkCommand(command, cwd) {
   for (const segment of command.split(/&&|\|\||[;|\n]/)) {
@@ -59,8 +70,10 @@ function checkCommand(command, cwd) {
     for (const word of words) {
       const hit = generated(word, cwd);
       if (!hit) continue;
-      const [verb = '', sub = ''] = words.map(w => w.replace(/^['"]|['"]$/g, ''));
-      if (ALLOWED_COMMANDS.test(verb) || verb === 'git' && ALLOWED_GIT.test(sub) || /m2h\.mjs/.test(segment)) continue;
+      const plain = words.map(w => w.replace(/^['"]|['"]$/g, ''));
+      const [verb = '', sub = ''] = plain;
+      if (ALLOWED_COMMANDS.test(verb) || verb === 'git' && ALLOWED_GIT.test(sub)
+        || verb === 'p4' && ALLOWED_P4.test(p4Command(plain)) || /m2h\.mjs/.test(segment)) continue;
       return hit;
     }
   }
