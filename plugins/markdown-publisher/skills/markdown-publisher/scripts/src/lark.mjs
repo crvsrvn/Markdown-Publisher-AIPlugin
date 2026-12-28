@@ -85,6 +85,10 @@ function verifyPublished(xml, doc, warnings) {
     const document = fetchDocument(doc);
     const problems = [...warnings, ...missing(xml, document.content)];
     if (docMedia(document).sources.length !== 1) problems.push('未确认唯一的文末源码附件');
+    const header = document.content.lastIndexOf('<h9', document.content.lastIndexOf(AI_MARKER));
+    if (header < 0 || !/^<h9\b[^>]*\bfolded="true"/.test(document.content.slice(header))) {
+      problems.push('文末源码区未默认折叠');
+    }
     return { revision: document.revision_id, problems };
   } catch (err) {
     return { problems: [...warnings, `回读失败：${err.message}`] };

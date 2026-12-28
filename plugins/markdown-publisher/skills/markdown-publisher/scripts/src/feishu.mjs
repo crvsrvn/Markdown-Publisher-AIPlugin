@@ -5,7 +5,7 @@ import { createMd } from './md.mjs';
 import { csvRow, heatLabels, heatLevel } from './plugins/heatmap.mjs';
 import { isVideo } from './plugins/media.mjs';
 import { preparePlantUml, splitFrontMatter } from './render.mjs';
-import { AI_NOTE, KINDS, escapeHtml as esc, parseFenceInfo } from './util.mjs';
+import { AI_MARKER, KINDS, escapeHtml as esc, parseFenceInfo } from './util.mjs';
 
 const COLORS = { info: 'blue', tip: 'green', ok: 'green', warn: 'yellow', danger: 'red', key: 'orange', muted: 'gray' };
 const EMOJIS = { info: '📝', tip: '💡', ok: '✅', warn: '❗', danger: '🚫', key: '📌', muted: '💬' };
@@ -344,7 +344,9 @@ export async function renderFeishu(text, { mdPath }) {
   const file = basename(mdPath);
   if (!/\.md$/i.test(file)) throw new Error('飞书文档的源文件必须为 .md');
   const attachment = `<source path="@./${esc(file)}" name="${esc(file.slice(0, -3))}.source.md"/>`;
-  const footer = `<p>${esc(AI_NOTE)}</p>\n<figure view-type="Card">${attachment}</figure>\n`;
+  // 最低级别的灰色标题不参与编号，默认折叠说明和附件。
+  const note = AI_MARKER + '：用 pull 提取源码，只读写 .md，修改后重新导出。';
+  const footer = `<h9 folded="true">${gray('源码')}</h9><p>${gray(esc(note))}</p>\n<figure view-type="Card">${attachment}</figure>\n`;
   const xml = `<title>${esc(title)}</title>\n${tree(tokens).map(n => block(n, c)).filter(Boolean).join('\n')}\n`;
   return { xml: xml + footer, title, warnings: [...c.warnings] };
 }

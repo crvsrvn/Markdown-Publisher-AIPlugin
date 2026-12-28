@@ -220606,7 +220606,7 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.11.0",
+  version: "3.11.1",
   description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\u3002\u5355\u6587\u4EF6 HTML \u5185\u5D4C\u6E90\u7801\uFF0C\u98DE\u4E66\u4E91\u6587\u6863\u5728\u6587\u672B\u9644\u4E0A\u6E90\u7801\u3002\u7528 pull \u53D6\u56DE Markdown \u548C\u8D44\u6E90\uFF0CAI \u53EA\u8BFB\u5199 Markdown\uFF0C\u4FEE\u6539\u540E\u91CD\u65B0\u5BFC\u51FA\u3002\u652F\u6301\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u3001\u72B6\u6001\u6807\u7B7E\u3001PlantUML \u56FE\u548C\u8868\u683C\u5168\u5C4F\u3002",
   author: {
     name: "Markdown-Publisher contributors"
@@ -221072,7 +221072,8 @@ async function renderFeishu(text2, { mdPath }) {
   const file = basename2(mdPath);
   if (!/\.md$/i.test(file)) throw new Error("\u98DE\u4E66\u6587\u6863\u7684\u6E90\u6587\u4EF6\u5FC5\u987B\u4E3A .md");
   const attachment = `<source path="@./${escapeHtml2(file)}" name="${escapeHtml2(file.slice(0, -3))}.source.md"/>`;
-  const footer = `<p>${escapeHtml2(AI_NOTE)}</p>
+  const note = AI_MARKER + "\uFF1A\u7528 pull \u63D0\u53D6\u6E90\u7801\uFF0C\u53EA\u8BFB\u5199 .md\uFF0C\u4FEE\u6539\u540E\u91CD\u65B0\u5BFC\u51FA\u3002";
+  const footer = `<h9 folded="true">${gray("\u6E90\u7801")}</h9><p>${gray(escapeHtml2(note))}</p>
 <figure view-type="Card">${attachment}</figure>
 `;
   const xml = `<title>${escapeHtml2(title)}</title>
@@ -221150,6 +221151,10 @@ function verifyPublished(xml, doc, warnings2) {
     const document2 = fetchDocument(doc);
     const problems = [...warnings2, ...missing(xml, document2.content)];
     if (docMedia(document2).sources.length !== 1) problems.push("\u672A\u786E\u8BA4\u552F\u4E00\u7684\u6587\u672B\u6E90\u7801\u9644\u4EF6");
+    const header = document2.content.lastIndexOf("<h9", document2.content.lastIndexOf(AI_MARKER));
+    if (header < 0 || !/^<h9\b[^>]*\bfolded="true"/.test(document2.content.slice(header))) {
+      problems.push("\u6587\u672B\u6E90\u7801\u533A\u672A\u9ED8\u8BA4\u6298\u53E0");
+    }
     return { revision: document2.revision_id, problems };
   } catch (err) {
     return { problems: [...warnings2, `\u56DE\u8BFB\u5931\u8D25\uFF1A${err.message}`] };
