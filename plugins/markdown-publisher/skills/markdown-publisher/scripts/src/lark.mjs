@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { boardXml } from './feishu.mjs';
+import { DOMParser } from 'linkedom';
 import { AI_MARKER } from './util.mjs';
 
 const TIMEOUT_MS = 180_000;
@@ -79,16 +80,22 @@ function missing(sent, received) {
   return problems;
 }
 
+// 飞书 XML 允许段落嵌套。确认说明及附件都在折叠段落内，避免标题进入大纲或附件露在外面。
+function foldedSource(content) {
+  const root = new DOMParser().parseFromString(`<root>${content}</root>`, 'text/xml').documentElement;
+  const footer = root.lastElementChild;
+  return footer?.localName === 'p' && footer.getAttribute('folded') === 'true'
+    && footer.textContent.trimStart().startsWith('AI读写源码')
+    && footer.querySelector('p')?.textContent.includes(AI_MARKER) && footer.querySelector('figure > source');
+}
+
 // 远端写入已经成功，回读失败也要交回链接，避免重试时重复创建。
 function verifyPublished(xml, doc, warnings) {
   try {
     const document = fetchDocument(doc);
     const problems = [...warnings, ...missing(xml, document.content)];
     if (docMedia(document).sources.length !== 1) problems.push('未确认唯一的文末源码附件');
-    const header = document.content.lastIndexOf('<h9', document.content.lastIndexOf(AI_MARKER));
-    if (header < 0 || !/^<h9\b[^>]*\bfolded="true"/.test(document.content.slice(header))) {
-      problems.push('文末源码区未默认折叠');
-    }
+    if (!foldedSource(document.content)) problems.push('文末说明和附件未在默认折叠的普通段落内');
     return { revision: document.revision_id, problems };
   } catch (err) {
     return { problems: [...warnings, `回读失败：${err.message}`] };

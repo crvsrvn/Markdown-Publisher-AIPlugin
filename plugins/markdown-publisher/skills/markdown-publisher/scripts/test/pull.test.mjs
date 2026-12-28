@@ -44,12 +44,12 @@ const source = '\uFEFF' + text.replace(/\r?\n/g, '\r\n') + '\r\n<!-- </script> -
 const bytes = Buffer.from(source);
 const published = (await renderDocument(source, { mdPath })).html;
 const { xml } = await renderFeishu(source, { mdPath });
-assert.ok(xml.endsWith('<figure view-type="Card"><source path="@./sample.md" name="sample.source.md"/></figure>\n'));
+assert.ok(xml.endsWith('<figure view-type="Card"><source path="@./sample.md" name="sample.source.md"/></figure></p>\n'));
 assert.deepEqual(embeddedMarkdown(published), bytes);
 assert.throws(() => embeddedMarkdown(published.replace(/data-sha256="\w+"/, 'data-sha256="' + '0'.repeat(64) + '"')), /校验失败/);
 assert.throws(() => embeddedMarkdown('<html></html>'), /内嵌 Markdown/);
 assert.ok(published.includes(AI_NOTE));
-assert.ok(xml.includes(`<h9 folded="true"><span text-color="gray">源码</span></h9><p><span text-color="gray">${AI_MARKER}`));
+assert.ok(xml.includes(`<p folded="true"><span text-color="gray">AI读写源码</span><p><span text-color="gray">${AI_MARKER}`));
 
 let content = xml.replace(/path="@\.\/Assets\/(\w+)\.\w+"/g, 'token="$1"')
   .replace('path="@./sample.md"', 'token="source"');
@@ -114,8 +114,14 @@ try {
 
   assert.deepEqual(publish(xml, { parent: 'my_library', cwd: dir }).problems, []);
   const folded = content;
-  content = content.replace('<h9 folded="true">', '<h9>');
-  assert.deepEqual(publish(xml, { parent: 'my_library', cwd: dir }).problems, ['文末源码区未默认折叠']);
+  for (const invalid of [
+    folded.replace('<p folded="true">', '<p>'),
+    folded.replace('<p folded="true">', '<h9 folded="true">').replace('</figure></p>', '</figure></h9>'),
+    folded.replace('</p><figure view-type="Card">', '</p></p><figure view-type="Card">').replace('</figure></p>', '</figure>'),
+  ]) {
+    content = invalid;
+    assert.deepEqual(publish(xml, { parent: 'my_library', cwd: dir }).problems, ['文末说明和附件未在默认折叠的普通段落内']);
+  }
   content = folded;
   content = content.replace(/<whiteboard [\s\S]*?<\/whiteboard>/, '<whiteboard token="board"/>');
   await assert.rejects(overwrite(xml, { doc: url, cwd: dir, revision: '6' }), /版本已变化/);
