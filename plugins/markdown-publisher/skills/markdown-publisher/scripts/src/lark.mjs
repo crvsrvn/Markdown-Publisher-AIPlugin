@@ -1,12 +1,17 @@
 // 通过飞书官方 lark-cli（用户身份）把 XML 发布为新的云文档，并回读校验
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { boardXml } from './feishu.mjs';
+import { AI_MARKER } from './util.mjs';
 
 const TIMEOUT_MS = 180_000;
 const COUNTED_TAGS = ['whiteboard', 'table', 'img', 'source'];
 
 // Windows 上 lark-cli 是 .cmd，需要经过 shell；拼进命令的外部输入只有校验过的 token 和加了引号的路径
 export function lark(args, options) {
-  const { stdout, stderr, error } = spawnSync(`lark-cli ${args}`, { shell: true, encoding: 'utf8', timeout: TIMEOUT_MS, ...options });
+  const { stdout, stderr, error } = spawnSync(`lark-cli ${args}`, { shell: true, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 32 * 1024 * 1024, ...options });
   if (error) throw new Error(`lark-cli 运行失败：${error.message}`);
   let result = null;
   try { result = JSON.parse(stdout); } catch { /* 输出不是 JSON：命令不存在等 */ }
@@ -28,8 +33,8 @@ export function docRef(link) {
   return ref;
 }
 
-// 云文档的 XML 正文
-export const fetchDoc = doc => lark(`docs +fetch --as user --doc ${docRef(doc)}`, {}).document.content;
+// 只在插件内部处理正文与版本信息。
+export const fetchDocument = doc => lark(`docs +fetch --as user --doc ${docRef(doc)} --doc-format xml --detail full`).document;
 
 // 父级：my_library（个人文档库）、知识库节点或文件夹的链接 / token
 export function parentToken(parent) {
@@ -39,6 +44,25 @@ export function parentToken(parent) {
 }
 
 const ENTITIES = { '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&' };
+
+export const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)]
+  .map(([, k, v]) => [k, v.replace(/&(?:quot|#39|lt|gt|amp);/g, e => ENTITIES[e])]));
+
+// 回读校验和 pull 共用同一套附件识别规则。兼容 XML 直接返回 token 和通过 ref 引用属性。
+export function docMedia({ content, reference_map: refs }) {
+  const marker = content.lastIndexOf(AI_MARKER);
+  const media = [], sources = [];
+  for (const match of content.matchAll(/<(img|source)\b[^>]*>/g)) {
+    const kind = match[1];
+    const attr = attrs(match[0]);
+    const a = { ...attr, ...refs?.[kind]?.[attr.ref] };
+    const token = a.token ?? a.src;
+    if (a.url || !/^\w+$/.test(token ?? '')) continue;
+    const isSource = kind === 'source' && marker >= 0 && match.index > marker && /\.md$/i.test(a.name ?? '');
+    (isSource ? sources : media).push({ name: a.name ?? null, token });
+  }
+  return { media, sources };
+}
 
 // 正文里的文字片段，去掉空白；画板内容不参与比对
 const segments = xml => xml.replace(/<whiteboard[\s\S]*?<\/whiteboard>/g, '<>').split(/<[^>]*>/)
@@ -55,15 +79,76 @@ function missing(sent, received) {
   return problems;
 }
 
+// 远端写入已经成功，回读失败也要交回链接，避免重试时重复创建。
+function verifyPublished(xml, doc, warnings) {
+  try {
+    const document = fetchDocument(doc);
+    const problems = [...warnings, ...missing(xml, document.content)];
+    if (docMedia(document).sources.length !== 1) problems.push('未确认唯一的文末源码附件');
+    return { revision: document.revision_id, problems };
+  } catch (err) {
+    return { problems: [...warnings, `回读失败：${err.message}`] };
+  }
+}
+
 // cwd 是 .md 所在目录，XML 里的本地图片路径相对它；XML 走标准输入，不落临时文件
 export function publish(xml, { parent, cwd }) {
   const flag = parent === 'my_library' ? '--parent-position my_library' : `--parent-token ${parentToken(parent)}`;
   const { document, warnings = [] } = lark(`docs +create --as user --doc-format xml --content - ${flag}`, { cwd, input: xml });
-  return { url: document.url, documentId: document.document_id, problems: [...warnings, ...missing(xml, fetchDoc(document.document_id))] };
+  return { url: document.url, documentId: document.document_id, ...verifyPublished(xml, document.document_id, warnings) };
+}
+
+export function downloadMedia(token, dir, out) {
+  const result = lark(`docs +media-download --as user --token ${token} --output ./${out} --overwrite`, { cwd: dir });
+  const path = resolve(dir, result.saved_path);
+  if (dirname(path) !== resolve(dir)) throw new Error('下载结果不在指定的缓存目录');
+  const data = readFileSync(path);
+  rmSync(path);
+  return data;
+}
+
+// 同名但内容不同的文件仍须上传。源码附件始终用当前工作副本，不能复用旧版。
+export async function reuseMedia(xml, document, cwd) {
+  const { media, sources } = docMedia(document);
+  const dir = mkdtempSync(join(tmpdir(), 'publisher-compare-'));
+  try {
+    const matches = new Map();
+    const updated = xml.replace(/<(img|source) path="@\.\/[^"]+"[^>]*>/g, (tag, kind) => {
+      const { path, name } = attrs(tag);
+      if (!name || /\.md$/i.test(name)) return tag;
+      const existing = media.find(r => r.name === name);
+      if (!existing) return tag;
+      if (!matches.has(path)) {
+        const local = readFileSync(resolve(cwd, path.slice(3)));
+        const same = local.equals(downloadMedia(existing.token, dir, 'original.bin'));
+        matches.set(path, same ? existing.token : null);
+      }
+      const token = matches.get(path);
+      return token ? tag.replace(/path="[^"]*"/, `${kind === 'img' ? 'src' : 'token'}="${token}"`) : tag;
+    });
+
+    const boards = [...document.content.matchAll(/<whiteboard\b[^>]*>/g)].map(m => attrs(m[0]).token);
+    if (!boards.length || !updated.includes('<whiteboard ') || sources.length !== 1) return updated;
+    const previous = await boardXml(downloadMedia(sources[0].token, dir, 'previous.md').toString('utf8'));
+    if (previous.length !== boards.length) throw new Error('线上画板数量与源码不一致，请先核对文档');
+    return updated.replace(/<whiteboard [^>]*>[\s\S]*?<\/whiteboard>/g, tag => {
+      const index = previous.indexOf(tag);
+      if (index < 0 || !/^\w+$/.test(boards[index] ?? '')) return tag;
+      previous[index] = null;
+      return `<whiteboard src="${boards[index]}"/>`;
+    });
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 }
 
 // 整篇覆盖已有云文档（评论、文档里另加的内容都会丢），同样回读校验
-export function overwrite(xml, { doc, cwd }) {
-  const { warnings = [] } = lark(`docs +update --as user --doc ${docRef(doc)} --command overwrite --doc-format xml --content -`, { cwd, input: xml });
-  return { url: doc, problems: [...warnings, ...missing(xml, fetchDoc(doc))] };
+export async function overwrite(xml, { doc, cwd, revision }) {
+  const current = fetchDocument(doc);
+  if (revision && String(current.revision_id) !== String(revision)) throw new Error('云文档版本已变化，请先核对改动，未覆盖');
+  revision = current.revision_id;
+  const content = await reuseMedia(xml, current, cwd);
+  const base = /^\d+$/.test(revision) ? ` --revision-id ${revision}` : '';
+  const { warnings = [] } = lark(`docs +update --as user --doc ${docRef(doc)} --command overwrite${base} --doc-format xml --content -`, { cwd, input: content });
+  return { url: doc, ...verifyPublished(xml, doc, warnings) };
 }

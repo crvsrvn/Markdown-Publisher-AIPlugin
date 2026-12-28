@@ -1,7 +1,7 @@
 {
   "name": "markdown-publisher",
-  "version": "3.10.0",
-  "description": "文档一律用 Markdown 读写；定稿后导出 html-style 风格的单文件 HTML 给人阅读（右侧大纲、自动序号、提示块与状态标签、可缩放全屏的 PlantUML 图、表格全屏），无外部依赖，也可按要求发布为飞书云文档；AI 不读取也不修改生成的 HTML。",
+  "version": "3.11.0",
+  "description": "文档一律用 Markdown 读写。单文件 HTML 内嵌源码，飞书云文档在文末附上源码。用 pull 取回 Markdown 和资源，AI 只读写 Markdown，修改后重新导出。支持右侧大纲、自动序号、提示块、状态标签、PlantUML 图和表格全屏。",
   "author": {
     "name": "Markdown-Publisher contributors"
   },
@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Markdown-Publisher",
     "shortDescription": "文档用 Markdown 读写，定稿后导出给人看的单文件 HTML，或发布为飞书云文档。",
-    "longDescription": "AI 读写的文档一律是 Markdown，省 token；定稿后用插件导出 html-style 风格的单文件 HTML：Comic Sans MS 16px、右侧可筛选可折叠的大纲、自动章节序号、语义提示块与状态标签、ID 着色、PlantUML 图（导出时用纯 JS 引擎渲染，无需 Java）可拖动缩放与网页全屏、表格全屏。HTML 双击即可打开，不依赖任何外部服务；AI 不读取也不修改生成的 HTML。",
+    "longDescription": "AI 读写的文档一律是 Markdown，省 token；定稿后用插件导出 html-style 风格的单文件 HTML：Comic Sans MS 16px、右侧可筛选可折叠的大纲、自动章节序号、语义提示块与状态标签、ID 着色、PlantUML 图（导出时用纯 JS 引擎渲染，无需 Java）可拖动缩放与网页全屏、表格全屏。HTML 双击即可打开，不依赖任何外部服务；HTML 内嵌源码，飞书文档文末附上源码。AI 通过 pull 提取 Markdown 和资源，只读写 Markdown。",
     "developerName": "Markdown-Publisher contributors",
     "category": "Productivity",
     "capabilities": [

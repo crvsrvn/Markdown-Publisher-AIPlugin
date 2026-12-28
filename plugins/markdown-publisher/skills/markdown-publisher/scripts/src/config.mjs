@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 
 export const CONFIG_NAME = 'markdown-publisher.json';
 
-// { feishuHosting: { enabled, parent } }：build 后把 HTML 和 .md 托管到飞书，parent 为 my_library 或知识库节点链接
+// { feishuHosting: { enabled, parent } }：build 后把内嵌源码的 HTML 托管到飞书，parent 为 my_library 或知识库节点链接
 function parse(file) {
   let config;
   try {

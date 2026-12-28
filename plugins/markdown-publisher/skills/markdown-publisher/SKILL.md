@@ -1,6 +1,6 @@
 ---
 name: markdown-publisher
-description: 读写任何文档之前必须使用——报告、说明、教程、README、技术文档、Markdown 文件，以及“做成文档 / 做成 HTML / 导出给别人看 / 发布到飞书”的请求。回答中给出的小型方案、计划、分析不算文档：用户未明确要求写成文档或文件时，直接写在回答里，不使用本技能、不新建 .md。文档一律用 Markdown（.md）读写；定稿后用本插件导出 html-style 风格的单文件 HTML 给人阅读（右侧大纲、自动序号、提示块与状态标签、PlantUML 图可缩放全屏）。用户要求时也可发布为飞书云文档。本地没有 .md、只有飞书上托管的 .md 链接时，用本插件取回 .md 和图片视频再修改。AI 不读取、不修改本插件生成的 HTML（head 里带 generator=Markdown-Publisher 或旧名 Markdown-2-HTML 标记），只读写它对应的 .md。也用于把旧版 html-style HTML 页面迁移成 Markdown。
+description: 读写任何文档之前必须使用——报告、说明、教程、README、技术文档、Markdown 文件，以及“做成文档 / 做成 HTML / 导出给别人看 / 发布到飞书”的请求。回答中给出的小型方案、计划、分析不算文档：用户未明确要求写成文档或文件时，直接写在回答里，不使用本技能、不新建 .md。文档一律用 Markdown（.md）读写；定稿后用本插件导出 html-style 风格的单文件 HTML 给人阅读（右侧大纲、自动序号、提示块与状态标签、PlantUML 图可缩放全屏）。用户要求时也可发布为飞书云文档。用户提供本地 HTML、飞书 HTML 或本插件生成的飞书云文档时，先用 pull 提取源码和资源。AI 只读写 Markdown，不直接读取或修改成品正文。也用于把旧版 html-style HTML 页面迁移成 Markdown。
 ---
 
 # Markdown-Publisher
@@ -15,7 +15,8 @@ description: 读写任何文档之前必须使用——报告、说明、教程�
 | 项 | 要求 |
 |----|------|
 | 源文件 | 文档的唯一真值是 `.md`（UTF-8）。AI 只读写 `.md`，按 [references/syntax.md](references/syntax.md) 的语法写 |
-| 生成的 HTML | 只给人阅读。AI 不读取、不 grep、不修改、不当作上下文，也不在浏览器里打开查看，除非用户明确要求。需要内容时读它 `<meta name="m2h-source">` 指向的 `.md`（Claude Code 里有 hook 强制拦截） |
+| 导出成品 | HTML 和本插件生成的飞书云文档只供人阅读。AI 不直接打开、搜索、读取或修改成品正文。优先读写最新的本地 `.md`，缺少源码时用 `pull` 提取。资源解析和发布校验由插件完成，不把成品正文加入上下文 |
+| 分享范围 | HTML 和云文档都携带完整源码，包含注释、链接定义和未显示内容。发布前检查是否适合分享。隐藏显示不提供保密性 |
 | 识别方式 | 生成的 HTML 的 `<head>` 里有 `<meta name="generator" content="Markdown-Publisher/版本">`（3.0.0 之前是 `Markdown-2-HTML/版本`）。没有这个标记的 HTML 不受本约定限制 |
 | 导出时机 | 文档定稿后，或用户要求时，才导出 HTML；写作过程中用 `check` 检查能否导出 |
 | 不手写 HTML | 序号、锚点、大纲、提示块图标、状态标签颜色、代码高亮、图表缩放、表格全屏都由导出工具生成 |
@@ -32,7 +33,7 @@ node "<本技能目录>/scripts/dist/m2h.mjs" build  doc.md --offline      # 用
 node "<本技能目录>/scripts/dist/m2h.mjs" feishu doc.md --parent <父级>      # 用户要求时：发布为新的飞书云文档，见“发布到飞书”
 node "<本技能目录>/scripts/dist/m2h.mjs" feishu doc.md --overwrite       # 用户同意后：整篇覆盖 [feishu-doc] 指向的云文档
 node "<本技能目录>/scripts/dist/m2h.mjs" feishu doc.md -o out.xml         # 只导出飞书 XML，不发布
-node "<本技能目录>/scripts/dist/m2h.mjs" pull <飞书 .md 链接> doc.md --cache <会话缓存目录> [--from <链接>] [--force]   # 本地没有 .md 时从飞书取回，见“从飞书取回”
+node "<本技能目录>/scripts/dist/m2h.mjs" pull <本地HTML路径或飞书链接> doc.md [--cache <目录>] [--from <资源来源>] [--force]  # 取回源码和资源
 node "<本技能目录>/scripts/dist/m2h.mjs" migrate page.html doc.md [--puml-dir <目录>]   # 旧版 html-style 页面 → Markdown
 node "<本技能目录>/scripts/dist/m2h.mjs" verify 原页面.html 导出页面.html            # 迁移后逐项比对语义内容
 ```
@@ -74,11 +75,11 @@ node "<本技能目录>/scripts/dist/m2h.mjs" verify 原页面.html 导出页面
 { "feishuHosting": { "enabled": true, "parent": "my_library" } }
 ```
 
-`parent` 是 `my_library`（个人文档库根目录）或知识库节点链接。启用后 `build` 导出 HTML，以当前 `lark-cli` 用户身份把 HTML 和 `.md` 都上传到飞书，成功后删除本地 HTML，本地 `.md` 保留。这个配置就是用户的授权，不用再问。
+`parent` 是 `my_library`（个人文档库根目录）或知识库节点链接。启用后 `build` 只上传内嵌 Markdown 的 HTML，成功后删除本地 HTML，保留本地 `.md`。项目配置即为托管授权。
 
-- 首次上传时，`.md` 末尾会追加 `[feishu-html]: <链接> "飞书在线版（自动维护）"` 和 `[feishu-md]: …` 两行。它们是正文不引用的链接定义，不改变渲染结果。之后 `build` 按它们原地覆盖，链接不变。这两行由工具维护，不要改成普通链接，也不要删除。
+- 首次上传将链接写入源文件末尾的 `[feishu-html]`，后续按链接原位更新。不会创建、更新或删除旧版独立 `.md`，旧的 `[feishu-md]` 不再用于发布。
 - `parent` 是知识库节点时，`build` 托管和 `feishu --parent` 发布后都会整理它的子目录。新建的 HTML 或飞书云文档置顶，其他非 `.md` 节点保留相对顺序。`.md` 统一排在最后，按同名 HTML 或云文档的顺序排列，未配对的放在组尾。排序失败只打印提示，不影响发布结果。
-- `.md` 里引用的本地图片和视频不会单独上传；HTML 里已内嵌（带着 `.md` 里写的路径），飞书上的 `.md` 只适合看源文。本地 `.md` 丢了时用 `pull` 取回，见“从飞书取回”。
+- 离线和托管 HTML 都包含压缩的 Markdown 原文、校验摘要和本地图片、视频及页面样式。页面头部有 AI 编辑说明。
 - 失败时（没登录、文件已被删等）HTML 会保留，命令以错误退出。把错误原样告诉用户，不要说成功。
 - 不要自己用 `lark-cli` 补做上传、移动、删除等步骤。
 
@@ -89,26 +90,21 @@ node "<本技能目录>/scripts/dist/m2h.mjs" verify 原页面.html 导出页面
 1. 父级由用户指定：`my_library`（个人文档库），或知识库节点、文件夹的链接 / token。没指定时先问，不自己选团队知识库。
 2. 需要官方 `lark-cli`（`npm install -g @larksuite/cli`）并已用用户身份登录，用 `lark-cli auth status --json` 确认。没装或没登录时告诉用户，由用户决定安装，并由用户在浏览器里完成应用配置与授权；AI 不代填凭据，不改用 bot 身份。授权页可能给出比申请更多的权限，提醒用户核对。
 3. 先 `check`，再 `feishu --parent`。命令会新建一篇云文档、回读比对，并输出链接，链接写入 `.md` 末尾的 `[feishu-doc]` 行（由工具维护，同 `[feishu-html]`）；出现“内容缺失”（退出码 1）时文档已经建好，如实告诉用户缺了什么，不要说成功。
-4. 把链接和“提示”里的降级项告诉用户。
+4. 文末保留 AI 编辑说明和唯一的 `.source.md` 附件。新建和覆盖时都会校验附件标记。把链接、降级提示及回读异常告诉用户。
+5. 已记录版本号时，覆盖会核对当前版本，发生变化则先核实线上编辑。附件仅代表发布时的 Markdown，之后人工在云文档中编辑的内容不会自动同步进附件。重复发布时按内容复用未修改的图片、视频和画板。
 
 > [!warn] 注意
 > `--parent` 每次都新建一篇，`[feishu-doc]` 改指向新的一篇。用户要更新已有云文档时，先说明整篇覆盖会丢失评论和文档里另加的内容，用户同意后再 `feishu --overwrite`；同一次对话里用户已同意过的，后续修改可以直接覆盖。云文档只是发布结果，修改仍然改 `.md`。
 
 与 HTML 的差异：折叠段落展开；页内链接、相对链接只保留文字；行内图片移到段落之后；列表项里块之后的段落变成子列表；热力表没有单元格链接；图表是由本机渲染的 SVG 生成的画板（Mermaid 除外），画板里没有 PlantUML 源码。图片与视频必须在 `.md` 所在目录内。
 
-### 从飞书取回
+### 从成品取回 Markdown
 
-本地没有 `.md`、用户给出托管的 `.md` 链接（`[feishu-md]`）要求修改时：
-
-1. 运行 `pull <飞书 .md 链接> <本地 .md 路径> --cache <会话缓存目录>`。`--cache` 写 AI 会话的临时目录（如 scratchpad），缺省用系统临时目录。命令把 `.md`、HTML 或云文档的资源先下载到缓存目录，再把 `.md` 和它引用的资源放到本地 `.md` 引用的位置（按规范是同级 `Assets/`）。
-2. 资源来源：`.md` 末尾有 `[feishu-html]` 时取托管的 HTML（按嵌入数据记下的路径还原，旧版 HTML 按出现顺序）；没有时取 `[feishu-doc]` 云文档（按文件名对应）；`--from` 可指定其中之一的链接。下载内容与原文件逐字节一致；页面样式文件只保留内容（首尾空白可能不同）。
-3. 本地已有内容不同的同名文件时命令报错、不写任何文件；确认要覆盖再加 `--force`。“缺少资源”（退出码 1）说明来源里找不到，如实告诉用户。
-4. 本地 `.md` 所在目录要能找到原来的 `markdown-publisher.json`，之后照常修改、`build`：取回的 `.md` 末尾带着飞书链接，`build` 原地覆盖飞书上的 HTML 和 `.md`；有 `[feishu-doc]` 且用户同意覆盖时再 `feishu --overwrite`。
-
-### 只有 HTML、没有 Markdown 时
-
-- 是本插件生成的 HTML：找它 `m2h-source` 指向的 `.md`；本地找不到、但它是托管在飞书上的，按“从飞书取回”处理；否则告诉用户缺少源文件，不读 HTML。
-- 是旧版 html-style 页面（没有生成标记）：用 `migrate` 转成 `.md`，再 `build`，用 `verify` 比对原页面与新导出页面，差异逐条处理或说明。图里没有内嵌 PlantUML 源码时，用 `--puml-dir` 指向源文件目录。
+1. 用 `pull <本地 HTML 路径、飞书 HTML 链接、云文档链接或旧版 .md 链接> <本地 .md 路径>`。知识库链接自动识别类型。插件只解析 HTML 数据块或云文档末尾的源码附件，不从成品正文猜测 Markdown。普通飞书文档不受本插件约束。
+2. 缓存中的 `original.md` 是发布时的原始字节。线上取回的工作副本会补上本次来源链接和可用的文档版本。保留 `[feishu-html]`、`[feishu-doc]`，不要把来源链接误指向其他文档。
+3. 按原路径恢复资源。云文档按文件名匹配图片和视频，不能还原独立 CSS，必要时用 `--from <对应 HTML>`。目标目录外的路径和同名冲突需要先核实。缺少资源（退出码 1）时报告详情，补齐后再发布。确认要覆盖本地改动时才加 `--force`。
+4. 缺少内嵌源码或附件时，找本地源文件或旧版托管的 `.md`，找不到就告知用户。无生成标记的旧版 html-style 页面仍可用 `migrate` 和 `verify` 迁移。
+5. 只读写提取的 Markdown。核对资源路径和目标链接后执行 `check`。有托管配置时 `build` 更新 HTML，没有配置时仅导出本地 HTML。按用户授权用 `feishu --overwrite` 更新云文档。两种成品独立发布，最后一次发布后产生的新链接不会自动同步至另一份历史成品。
 
 ## 交付前自检
 
@@ -116,4 +112,4 @@ node "<本技能目录>/scripts/dist/m2h.mjs" verify 原页面.html 导出页面
 - [ ] `check` 通过；定稿时已 `build`，HTML 路径或飞书链接已告诉用户。没有用户要求或项目配置，不发布到飞书。
 - [ ] 标题没有手写序号；交叉引用用 `[](#id)`。
 - [ ] 加粗与高亮没有叠用；提示块、状态标签、图例记号、编号按语义使用。
-- [ ] 图表是 PlantUML 源码，没有嵌入 base64 图片。
+- [ ] 新图表使用 PlantUML，旧文档迁移时保留原有的 SVG 图和资源引用。

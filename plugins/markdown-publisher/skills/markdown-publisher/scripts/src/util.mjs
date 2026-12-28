@@ -1,5 +1,8 @@
 // 渲染器共用的小工具
 
+export const AI_MARKER = 'AI 编辑说明（Markdown-Publisher）';
+export const AI_NOTE = AI_MARKER + '：请用插件的 pull 命令提取 Markdown，只读写 .md，修改后重新导出，勿直接读写成品正文。';
+
 export const KINDS = ['info', 'tip', 'ok', 'warn', 'danger', 'key', 'muted'];
 
 export const escapeHtml = s => String(s)

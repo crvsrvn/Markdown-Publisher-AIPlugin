@@ -2,12 +2,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import yaml from 'js-yaml';
 import { createMd } from './md.mjs';
 import { measureMedia } from './media-size.mjs';
 import { renderPlantUml } from './plantuml.mjs';
 import { isVideo } from './plugins/media.mjs';
-import { escapeHtml, parseFenceInfo } from './util.mjs';
+import { AI_NOTE, escapeHtml, parseFenceInfo } from './util.mjs';
 // 版本号以插件清单为准，打包时内联进 dist
 import plugin from '../../../../.claude-plugin/plugin.json' with { type: 'json' };
 
@@ -115,7 +117,11 @@ function prepareMedia(tokens, env, mdPath) {
 }
 
 // css：{ text, src }，src 是文件头 css 的原值，pull 按它还原样式文件
-function page({ title, toc, body, css, source }) {
+function page({ title, toc, body, css, source, text }) {
+  // 保留解析前的原文（含 BOM、换行和未渲染的定义）。Base64 避免源码中的结束标签截断数据。
+  if (Buffer.byteLength(text) > 64 * 1024 * 1024) throw new Error('Markdown 源码超过 64 MiB，无法内嵌');
+  const digest = createHash('sha256').update(text).digest('hex');
+  const data = gzipSync(text).toString('base64');
   const t = template();
   return `<!doctype html>
 <html lang="zh-CN">
@@ -124,13 +130,15 @@ function page({ title, toc, body, css, source }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="generator" content="${GENERATOR}">
 <meta name="m2h-source" content="${escapeHtml(source)}">
+<!-- ${AI_NOTE} -->
+<script type="application/octet-stream" id="m2h-markdown" data-sha256="${digest}">${data}</script>
 <title>${escapeHtml(title)}</title>
 ${t.fonts}
 ${t.style}
 <style id="m2h-presets">
 ${t.presets}
 </style>
-${css ? `<style data-m2h-src="${escapeHtml(css.src)}">\n${css.text.trim()}\n</style>\n` : ''}</head>
+${css ? `<style data-m2h-src="${escapeHtml(css.src)}">\n${css.text}\n</style>\n` : ''}</head>
 <body>
 <main class="hs-doc" data-toc-levels="${toc.join(',')}">
 ${body.trim()}
@@ -160,6 +168,6 @@ export async function renderDocument(text, { mdPath = 'doc.md', outPath = null }
     env.warnings.add(assetWarning(cssPath, mdPath));
   }
   const sourceRef = outPath ? relative(dirname(resolve(outPath)), resolve(mdPath)).replace(/\\/g, '/') : basename(mdPath);
-  const html = page({ title, toc: front.toc ?? [2, 3], body, css, source: sourceRef });
+  const html = page({ title, toc: front.toc ?? [2, 3], body, css, text, source: sourceRef });
   return { html, warnings: [...env.warnings].filter(Boolean) };
 }

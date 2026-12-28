@@ -5,7 +5,7 @@ import { createMd } from './md.mjs';
 import { csvRow, heatLabels, heatLevel } from './plugins/heatmap.mjs';
 import { isVideo } from './plugins/media.mjs';
 import { preparePlantUml, splitFrontMatter } from './render.mjs';
-import { KINDS, escapeHtml as esc, parseFenceInfo } from './util.mjs';
+import { AI_NOTE, KINDS, escapeHtml as esc, parseFenceInfo } from './util.mjs';
 
 const COLORS = { info: 'blue', tip: 'green', ok: 'green', warn: 'yellow', danger: 'red', key: 'orange', muted: 'gray' };
 const EMOJIS = { info: '📝', tip: '💡', ok: '✅', warn: '❗', danger: '🚫', key: '📌', muted: '💬' };
@@ -108,6 +108,9 @@ function mediaBlock(token, c) {
   if (!existsSync(file)) throw new Error(`图片或视频文件不存在：${src}（${file}）`);
   // lark-cli 只接受当前目录内的文件，发布时以 .md 所在目录为当前目录
   const path = relative(c.dir, file).replace(/\\/g, '/');
+  const nameKey = basename(path).toLowerCase();
+  if (c.files.has(nameKey) && c.files.get(nameKey) !== file) throw new Error(`同名资源无法从飞书准确取回，请改名：${path}`);
+  c.files.set(nameKey, file);
   if (/^(\.\.\/|[a-z]:)/i.test(path)) throw new Error(`飞书导出只支持 .md 所在目录内的图片与视频：${src}`);
   // name 写文件名：云文档回读时保留，pull 从云文档取回资源时按它对应 .md 里的引用
   const name = ` name="${esc(basename(path))}"`;
@@ -316,6 +319,17 @@ const BLOCKS = {
   footnote_block: footnotes,
 };
 
+// 比对上次源码中的图，不依赖图片或视频仍在本机。只复用内容和类型都未变化的画板。
+export async function boardXml(text) {
+  const [front, source] = splitFrontMatter(text);
+  const md = createMd();
+  const env = { front };
+  const tokens = md.parse(source, env);
+  await preparePlantUml(tokens, env);
+  return tokens.filter(t => t.type === 'fence' && ['plantuml', 'mermaid', 'svg'].includes(parseFenceInfo(t.info).lang))
+    .map(token => fence({ token }, { md, env, front, warnings: new Set() }).split('</whiteboard>')[0] + '</whiteboard>');
+}
+
 // 返回 { xml, title, warnings }；mdPath 用来定位本地图片与视频
 export async function renderFeishu(text, { mdPath }) {
   const [front, source] = splitFrontMatter(text);
@@ -323,9 +337,14 @@ export async function renderFeishu(text, { mdPath }) {
   const env = { front };
   const tokens = md.parse(source, env);
   await preparePlantUml(tokens, env);
-  const c = { md, env, front, dir: dirname(resolve(mdPath)), media: [], warnings: new Set() };
+  const c = { md, env, front, dir: dirname(resolve(mdPath)), files: new Map(), media: [], warnings: new Set() };
   const h1 = tokens.findIndex(t => t.type === 'heading_open' && t.tag === 'h1');
   const title = h1 >= 0 ? plainText(tokens[h1 + 1]) : front.title ?? basename(mdPath, '.md');
+  // 使用原文件作为上传路径，单独指定附件显示名，避免在项目中生成额外的源码副本。
+  const file = basename(mdPath);
+  if (!/\.md$/i.test(file)) throw new Error('飞书文档的源文件必须为 .md');
+  const attachment = `<source path="@./${esc(file)}" name="${esc(file.slice(0, -3))}.source.md"/>`;
+  const footer = `<p>${esc(AI_NOTE)}</p>\n<figure view-type="Card">${attachment}</figure>\n`;
   const xml = `<title>${esc(title)}</title>\n${tree(tokens).map(n => block(n, c)).filter(Boolean).join('\n')}\n`;
-  return { xml, title, warnings: [...c.warnings] };
+  return { xml: xml + footer, title, warnings: [...c.warnings] };
 }

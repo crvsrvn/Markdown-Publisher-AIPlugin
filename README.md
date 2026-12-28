@@ -4,9 +4,10 @@
 
 - 让 AI（Claude Code / Codex）用 Markdown 读写文档，定稿后导出单文件 HTML 给人阅读
     - AI 只读写 Markdown，省 token；HTML 带右侧大纲、自动编号、章节折叠、提示块与状态标签，双击即可打开，不依赖外部服务
-    - 可按要求发布为飞书云文档（需要飞书官方 `lark-cli`，以用户身份登录），发布后自动回读校验；链接写入 `.md` 末尾，之后可用 `feishu --overwrite` 原地覆盖
-    - 可按项目托管到飞书知识库：在工程里放一个 `markdown-publisher.json`，写入 `{ "feishuHosting": { "enabled": true, "parent": "my_library" } }`，之后 `build` 会把 HTML 和 `.md` 都上传、删除本地 HTML，再在 `.md` 末尾写入两个飞书链接；以后再导出时原地覆盖，链接不变。`parent` 也可以是知识库节点链接，此时 `build` 和 `feishu --parent` 都会整理该节点的子目录。新建的 HTML 或飞书云文档置顶，其他非 `.md` 节点保留相对顺序。`.md` 统一排在最后，按同名 HTML 或云文档的顺序排列，未配对的放在组尾；`build --offline` 跳过上传
-    - 本地 `.md` 丢了时，`pull` 从飞书取回 `.md`，并从托管的 HTML 或云文档里取回它引用的图片、视频（与原文件逐字节一致），放回 `.md` 引用的位置；本地资源统一放在 `.md` 同级的 `Assets/` 里
+    - 离线和在线 HTML 都内嵌压缩的 Markdown 源码和 SHA-256 摘要。飞书云文档末尾有 AI 编辑说明和一份 `.source.md` 附件。分享前请检查源码里的注释和链接
+    - 本地没有源文件时，用 `pull` 从 HTML、云文档或旧版独立 Markdown 链接取回源码和资源。AI 只读写 Markdown，修改后重新导出
+    - 工程中配置 `markdown-publisher.json` 为 `{ "feishuHosting": { "enabled": true, "parent": "my_library" } }`，`build` 会只上传 HTML，成功后移除本地 HTML。后续按 `[feishu-html]` 原位更新，`--offline` 跳过上传。旧的独立 Markdown 不会自动删除
+    - 用 `feishu --parent` 新建云文档，`feishu --overwrite` 按 `[feishu-doc]` 更新（需用户同意）。两种在线发布均使用已登录的官方 `lark-cli`。父级为知识库节点时，新成品置顶，其他非 Markdown 节点保留相对顺序，旧 Markdown 排在最后
     - 内置纯 JS 的 PlantUML 引擎：文档里的图导出时渲染，回答里也能单独画图
 - 需要 Node.js 18+
 

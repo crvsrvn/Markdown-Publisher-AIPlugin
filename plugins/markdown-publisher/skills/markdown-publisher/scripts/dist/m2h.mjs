@@ -57070,9 +57070,9 @@ var require_clone2 = __commonJS({
           } else if (_instanceof(parent2, nativeSet)) {
             child = new nativeSet();
           } else if (_instanceof(parent2, nativePromise)) {
-            child = new nativePromise(function(resolve6, reject) {
+            child = new nativePromise(function(resolve7, reject) {
               parent2.then(function(value) {
-                resolve6(_clone(value, depth2 - 1));
+                resolve7(_clone(value, depth2 - 1));
               }, function(err) {
                 reject(_clone(err, depth2 - 1));
               });
@@ -183532,15 +183532,15 @@ async function Module(moduleArg = {}) {
     }
     return parts;
   }, normalize: (path) => {
-    var isAbsolute = PATH.isAbs(path), trailingSlash = path.slice(-1) === "/";
-    path = PATH.normalizeArray(path.split("/").filter((p) => !!p), !isAbsolute).join("/");
-    if (!path && !isAbsolute) {
+    var isAbsolute2 = PATH.isAbs(path), trailingSlash = path.slice(-1) === "/";
+    path = PATH.normalizeArray(path.split("/").filter((p) => !!p), !isAbsolute2).join("/");
+    if (!path && !isAbsolute2) {
       path = ".";
     }
     if (path && trailingSlash) {
       path += "/";
     }
-    return (isAbsolute ? "/" : "") + path;
+    return (isAbsolute2 ? "/" : "") + path;
   }, dirname: (path) => {
     var result = PATH.splitPath(path), root = result[0], dir = result[1];
     if (!root && !dir) {
@@ -184008,7 +184008,7 @@ async function Module(moduleArg = {}) {
   };
   var addRunDependency = (id) => {
     if (!runDependencies) {
-      dependenciesPromise = new Promise((resolve6) => dependenciesPromiseResolve = resolve6);
+      dependenciesPromise = new Promise((resolve7) => dependenciesPromiseResolve = resolve7);
     }
     runDependencies++;
   };
@@ -184585,12 +184585,12 @@ async function Module(moduleArg = {}) {
       throw new FS.ErrnoError(75);
     }
     var old_node = FS.lookupNode(old_dir, old_name);
-    var relative3 = PATH_FS.relative(old_path, new_dirname);
-    if (relative3.charAt(0) !== ".") {
+    var relative4 = PATH_FS.relative(old_path, new_dirname);
+    if (relative4.charAt(0) !== ".") {
       throw new FS.ErrnoError(28);
     }
-    relative3 = PATH_FS.relative(new_path, old_dirname);
-    if (relative3.charAt(0) !== ".") {
+    relative4 = PATH_FS.relative(new_path, old_dirname);
+    if (relative4.charAt(0) !== ".") {
       throw new FS.ErrnoError(55);
     }
     var new_node;
@@ -186336,8 +186336,8 @@ var init_viz = __esm({
 });
 
 // src/m2h.mjs
-import { readFileSync as readFileSync9, writeFileSync as writeFileSync4 } from "node:fs";
-import { dirname as dirname6, resolve as resolve5 } from "node:path";
+import { readFileSync as readFileSync10, writeFileSync as writeFileSync4 } from "node:fs";
+import { dirname as dirname7, resolve as resolve6 } from "node:path";
 
 // src/config.mjs
 import { existsSync, readFileSync } from "node:fs";
@@ -192425,6 +192425,8 @@ function ins_plugin(md) {
 }
 
 // src/util.mjs
+var AI_MARKER = "AI \u7F16\u8F91\u8BF4\u660E\uFF08Markdown-Publisher\uFF09";
+var AI_NOTE = AI_MARKER + "\uFF1A\u8BF7\u7528\u63D2\u4EF6\u7684 pull \u547D\u4EE4\u63D0\u53D6 Markdown\uFF0C\u53EA\u8BFB\u5199 .md\uFF0C\u4FEE\u6539\u540E\u91CD\u65B0\u5BFC\u51FA\uFF0C\u52FF\u76F4\u63A5\u8BFB\u5199\u6210\u54C1\u6B63\u6587\u3002";
 var KINDS = ["info", "tip", "ok", "warn", "danger", "key", "muted"];
 var escapeHtml2 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function parseAttrs(body) {
@@ -193132,6 +193134,8 @@ function createMd() {
 import { existsSync as existsSync3, readFileSync as readFileSync4 } from "node:fs";
 import { basename, dirname as dirname3, extname, join as join4, relative, resolve as resolve2 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
+import { gzipSync } from "node:zlib";
+import { createHash as createHash2 } from "node:crypto";
 
 // node_modules/js-yaml/dist/js-yaml.mjs
 function getDefaultExportFromCjs(x) {
@@ -199691,10 +199695,10 @@ function compareDocumentPosition(nodeA, nodeB) {
 function uniqueSort(nodes) {
   nodes = nodes.filter((node, i, arr) => !arr.includes(node, i + 1));
   nodes.sort((a, b) => {
-    const relative3 = compareDocumentPosition(a, b);
-    if (relative3 & DocumentPosition.PRECEDING) {
+    const relative4 = compareDocumentPosition(a, b);
+    if (relative4 & DocumentPosition.PRECEDING) {
       return -1;
-    } else if (relative3 & DocumentPosition.FOLLOWING) {
+    } else if (relative4 & DocumentPosition.FOLLOWING) {
       return 1;
     }
     return 0;
@@ -200009,8 +200013,8 @@ var CustomElementRegistry = class {
     } : (element) => element.localName === localName;
     registry.set(localName, { Class, check });
     if (waiting.has(localName)) {
-      for (const resolve6 of waiting.get(localName))
-        resolve6(Class);
+      for (const resolve7 of waiting.get(localName))
+        resolve7(Class);
       waiting.delete(localName);
     }
     ownerDocument.querySelectorAll(
@@ -200050,13 +200054,13 @@ var CustomElementRegistry = class {
    */
   whenDefined(localName) {
     const { registry, waiting } = this;
-    return new Promise((resolve6) => {
+    return new Promise((resolve7) => {
       if (registry.has(localName))
-        resolve6(registry.get(localName).Class);
+        resolve7(registry.get(localName).Class);
       else {
         if (!waiting.has(localName))
           waiting.set(localName, []);
-        waiting.get(localName).push(resolve6);
+        waiting.get(localName).push(resolve7);
       }
     });
   }
@@ -202140,11 +202144,11 @@ function compareDocumentPosition2(nodeA, nodeB) {
 function uniqueSort2(nodes) {
   nodes = nodes.filter((node, index2, array) => !array.includes(node, index2 + 1));
   nodes.sort((a, b) => {
-    const relative3 = compareDocumentPosition2(a, b);
-    if (relative3 & DocumentPosition2.PRECEDING) {
+    const relative4 = compareDocumentPosition2(a, b);
+    if (relative4 & DocumentPosition2.PRECEDING) {
       return -1;
     }
-    if (relative3 & DocumentPosition2.FOLLOWING) {
+    if (relative4 & DocumentPosition2.FOLLOWING) {
       return 1;
     }
     return 0;
@@ -207880,28 +207884,28 @@ var Pointer = class extends Base {
     if (offset === this.options.nullValue && this.options.allowNull) {
       return null;
     }
-    let relative3;
+    let relative4;
     switch (this.options.type) {
       case "local":
-        relative3 = ctx._startOffset;
+        relative4 = ctx._startOffset;
         break;
       case "immediate":
-        relative3 = stream.pos - this.offsetType.size();
+        relative4 = stream.pos - this.offsetType.size();
         break;
       case "parent":
-        relative3 = ctx.parent._startOffset;
+        relative4 = ctx.parent._startOffset;
         break;
       default:
         var c = ctx;
         while (c.parent) {
           c = c.parent;
         }
-        relative3 = c._startOffset || 0;
+        relative4 = c._startOffset || 0;
     }
     if (this.options.relativeTo) {
-      relative3 += this.relativeToGetter(ctx);
+      relative4 += this.relativeToGetter(ctx);
     }
-    const ptr = offset + relative3;
+    const ptr = offset + relative4;
     if (this.type != null) {
       let val = null;
       const decodeValue = () => {
@@ -207953,7 +207957,7 @@ var Pointer = class extends Base {
     return this.offsetType.size();
   }
   encode(stream, val, ctx) {
-    let relative3;
+    let relative4;
     const parent = ctx;
     if (val == null) {
       this.offsetType.encode(stream, this.options.nullValue);
@@ -207961,25 +207965,25 @@ var Pointer = class extends Base {
     }
     switch (this.options.type) {
       case "local":
-        relative3 = ctx.startOffset;
+        relative4 = ctx.startOffset;
         break;
       case "immediate":
-        relative3 = stream.pos + this.offsetType.size(val, parent);
+        relative4 = stream.pos + this.offsetType.size(val, parent);
         break;
       case "parent":
         ctx = ctx.parent;
-        relative3 = ctx.startOffset;
+        relative4 = ctx.startOffset;
         break;
       default:
-        relative3 = 0;
+        relative4 = 0;
         while (ctx.parent) {
           ctx = ctx.parent;
         }
     }
     if (this.options.relativeTo) {
-      relative3 += this.relativeToGetter(parent.val);
+      relative4 += this.relativeToGetter(parent.val);
     }
-    this.offsetType.encode(stream, ctx.pointerOffset - relative3);
+    this.offsetType.encode(stream, ctx.pointerOffset - relative4);
     let { type: type2 } = this;
     if (type2 == null) {
       if (!(val instanceof VoidPointer)) {
@@ -220542,7 +220546,7 @@ function drawnWarnings(svg) {
   if (!m || !/stroke="#FFDD88"/i.test(m[1]) || !/fill="#FFFFCC"/i.test(m[1])) return [];
   return [...m[2].matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((t) => decodeText(t[1]).trim());
 }
-var drawSvg = (engine, source) => muted(() => new Promise((resolve6, reject) => engine.renderToString(source.split(/\r?\n/), resolve6, (message) => reject(new Error(`PlantUML \u6E32\u67D3\u5931\u8D25\uFF1A${message}`)))));
+var drawSvg = (engine, source) => muted(() => new Promise((resolve7, reject) => engine.renderToString(source.split(/\r?\n/), resolve7, (message) => reject(new Error(`PlantUML \u6E32\u67D3\u5931\u8D25\uFF1A${message}`)))));
 var NOTE_HEAD = /^\s*(?:floating )?note\s*(?:left|right)?\b(?:[^:{]*:|\s*(?:\$\S+\s*)*(?:<<.*>>)?\s*(?:#\S+)?\s*$)/i;
 var NOTE_MARK = 40960;
 var INVALID_LINE = "@@@";
@@ -220602,8 +220606,8 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.10.0",
-  description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\uFF1B\u5B9A\u7A3F\u540E\u5BFC\u51FA html-style \u98CE\u683C\u7684\u5355\u6587\u4EF6 HTML \u7ED9\u4EBA\u9605\u8BFB\uFF08\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u4E0E\u72B6\u6001\u6807\u7B7E\u3001\u53EF\u7F29\u653E\u5168\u5C4F\u7684 PlantUML \u56FE\u3001\u8868\u683C\u5168\u5C4F\uFF09\uFF0C\u65E0\u5916\u90E8\u4F9D\u8D56\uFF0C\u4E5F\u53EF\u6309\u8981\u6C42\u53D1\u5E03\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\uFF1BAI \u4E0D\u8BFB\u53D6\u4E5F\u4E0D\u4FEE\u6539\u751F\u6210\u7684 HTML\u3002",
+  version: "3.11.0",
+  description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\u3002\u5355\u6587\u4EF6 HTML \u5185\u5D4C\u6E90\u7801\uFF0C\u98DE\u4E66\u4E91\u6587\u6863\u5728\u6587\u672B\u9644\u4E0A\u6E90\u7801\u3002\u7528 pull \u53D6\u56DE Markdown \u548C\u8D44\u6E90\uFF0CAI \u53EA\u8BFB\u5199 Markdown\uFF0C\u4FEE\u6539\u540E\u91CD\u65B0\u5BFC\u51FA\u3002\u652F\u6301\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u3001\u72B6\u6001\u6807\u7B7E\u3001PlantUML \u56FE\u548C\u8868\u683C\u5168\u5C4F\u3002",
   author: {
     name: "Markdown-Publisher contributors"
   },
@@ -220717,7 +220721,10 @@ function prepareMedia(tokens, env, mdPath) {
     env.media.set(img, media2);
   }
 }
-function page({ title, toc, body, css, source }) {
+function page({ title, toc, body, css, source, text: text2 }) {
+  if (Buffer.byteLength(text2) > 64 * 1024 * 1024) throw new Error("Markdown \u6E90\u7801\u8D85\u8FC7 64 MiB\uFF0C\u65E0\u6CD5\u5185\u5D4C");
+  const digest = createHash2("sha256").update(text2).digest("hex");
+  const data = gzipSync(text2).toString("base64");
   const t = template();
   return `<!doctype html>
 <html lang="zh-CN">
@@ -220726,6 +220733,8 @@ function page({ title, toc, body, css, source }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="generator" content="${GENERATOR}">
 <meta name="m2h-source" content="${escapeHtml2(source)}">
+<!-- ${AI_NOTE} -->
+<script type="application/octet-stream" id="m2h-markdown" data-sha256="${digest}">${data}</script>
 <title>${escapeHtml2(title)}</title>
 ${t.fonts}
 ${t.style}
@@ -220733,7 +220742,7 @@ ${t.style}
 ${t.presets}
 </style>
 ${css ? `<style data-m2h-src="${escapeHtml2(css.src)}">
-${css.text.trim()}
+${css.text}
 </style>
 ` : ""}</head>
 <body>
@@ -220763,7 +220772,7 @@ async function renderDocument(text2, { mdPath = "doc.md", outPath = null } = {})
     env.warnings.add(assetWarning(cssPath, mdPath));
   }
   const sourceRef = outPath ? relative(dirname3(resolve2(outPath)), resolve2(mdPath)).replace(/\\/g, "/") : basename(mdPath);
-  const html = page({ title, toc: front.toc ?? [2, 3], body, css, source: sourceRef });
+  const html = page({ title, toc: front.toc ?? [2, 3], body, css, text: text2, source: sourceRef });
   return { html, warnings: [...env.warnings].filter(Boolean) };
 }
 
@@ -220861,6 +220870,9 @@ function mediaBlock(token, c) {
   const file = resolve3(c.dir, decodeURIComponent(src));
   if (!existsSync4(file)) throw new Error(`\u56FE\u7247\u6216\u89C6\u9891\u6587\u4EF6\u4E0D\u5B58\u5728\uFF1A${src}\uFF08${file}\uFF09`);
   const path = relative2(c.dir, file).replace(/\\/g, "/");
+  const nameKey = basename2(path).toLowerCase();
+  if (c.files.has(nameKey) && c.files.get(nameKey) !== file) throw new Error(`\u540C\u540D\u8D44\u6E90\u65E0\u6CD5\u4ECE\u98DE\u4E66\u51C6\u786E\u53D6\u56DE\uFF0C\u8BF7\u6539\u540D\uFF1A${path}`);
+  c.files.set(nameKey, file);
   if (/^(\.\.\/|[a-z]:)/i.test(path)) throw new Error(`\u98DE\u4E66\u5BFC\u51FA\u53EA\u652F\u6301 .md \u6240\u5728\u76EE\u5F55\u5185\u7684\u56FE\u7247\u4E0E\u89C6\u9891\uFF1A${src}`);
   const name = ` name="${escapeHtml2(basename2(path))}"`;
   return isVideo(src) ? `<figure view-type="Preview"><source path="@./${escapeHtml2(path)}"${name}/></figure>` : `<img path="@./${escapeHtml2(path)}"${captionAttr}${name}/>`;
@@ -221040,30 +221052,47 @@ var BLOCKS = {
   },
   footnote_block: footnotes
 };
+async function boardXml(text2) {
+  const [front, source] = splitFrontMatter(text2);
+  const md = createMd();
+  const env = { front };
+  const tokens = md.parse(source, env);
+  await preparePlantUml(tokens, env);
+  return tokens.filter((t) => t.type === "fence" && ["plantuml", "mermaid", "svg"].includes(parseFenceInfo(t.info).lang)).map((token) => fence3({ token }, { md, env, front, warnings: /* @__PURE__ */ new Set() }).split("</whiteboard>")[0] + "</whiteboard>");
+}
 async function renderFeishu(text2, { mdPath }) {
   const [front, source] = splitFrontMatter(text2);
   const md = createMd();
   const env = { front };
   const tokens = md.parse(source, env);
   await preparePlantUml(tokens, env);
-  const c = { md, env, front, dir: dirname4(resolve3(mdPath)), media: [], warnings: /* @__PURE__ */ new Set() };
+  const c = { md, env, front, dir: dirname4(resolve3(mdPath)), files: /* @__PURE__ */ new Map(), media: [], warnings: /* @__PURE__ */ new Set() };
   const h1 = tokens.findIndex((t) => t.type === "heading_open" && t.tag === "h1");
   const title = h1 >= 0 ? plainText(tokens[h1 + 1]) : front.title ?? basename2(mdPath, ".md");
+  const file = basename2(mdPath);
+  if (!/\.md$/i.test(file)) throw new Error("\u98DE\u4E66\u6587\u6863\u7684\u6E90\u6587\u4EF6\u5FC5\u987B\u4E3A .md");
+  const attachment = `<source path="@./${escapeHtml2(file)}" name="${escapeHtml2(file.slice(0, -3))}.source.md"/>`;
+  const footer = `<p>${escapeHtml2(AI_NOTE)}</p>
+<figure view-type="Card">${attachment}</figure>
+`;
   const xml = `<title>${escapeHtml2(title)}</title>
 ${tree(tokens).map((n) => block2(n, c)).filter(Boolean).join("\n")}
 `;
-  return { xml, title, warnings: [...c.warnings] };
+  return { xml: xml + footer, title, warnings: [...c.warnings] };
 }
 
 // src/feishu-hosting.mjs
-import { readFileSync as readFileSync6, rmSync } from "node:fs";
+import { readFileSync as readFileSync7, rmSync as rmSync2 } from "node:fs";
 
 // src/lark.mjs
 import { spawnSync as spawnSync2 } from "node:child_process";
+import { mkdtempSync, readFileSync as readFileSync5, rmSync } from "node:fs";
+import { tmpdir as tmpdir2 } from "node:os";
+import { dirname as dirname5, join as join5, resolve as resolve4 } from "node:path";
 var TIMEOUT_MS = 18e4;
 var COUNTED_TAGS = ["whiteboard", "table", "img", "source"];
 function lark(args, options) {
-  const { stdout, stderr, error } = spawnSync2(`lark-cli ${args}`, { shell: true, encoding: "utf8", timeout: TIMEOUT_MS, ...options });
+  const { stdout, stderr, error } = spawnSync2(`lark-cli ${args}`, { shell: true, encoding: "utf8", timeout: TIMEOUT_MS, maxBuffer: 32 * 1024 * 1024, ...options });
   if (error) throw new Error(`lark-cli \u8FD0\u884C\u5931\u8D25\uFF1A${error.message}`);
   let result = null;
   try {
@@ -221084,13 +221113,28 @@ function docRef(link3) {
   if (!/^(https:\/\/[\w.-]+\/(docx|wiki)\/)?\w+$/.test(ref)) throw new Error(`\u5E94\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\u94FE\u63A5\u6216 token\uFF1A${link3}`);
   return ref;
 }
-var fetchDoc = (doc) => lark(`docs +fetch --as user --doc ${docRef(doc)}`, {}).document.content;
+var fetchDocument = (doc) => lark(`docs +fetch --as user --doc ${docRef(doc)} --doc-format xml --detail full`).document;
 function parentToken(parent) {
   const token = /\/(?:wiki|drive\/folder)\/(\w+)/.exec(parent)?.[1] ?? parent;
   if (!/^\w+$/.test(token)) throw new Error(`--parent \u5E94\u4E3A my_library\uFF0C\u6216\u77E5\u8BC6\u5E93\u8282\u70B9\u3001\u6587\u4EF6\u5939\u7684\u94FE\u63A5 / token\uFF1A${parent}`);
   return token;
 }
 var ENTITIES = { "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">", "&amp;": "&" };
+var attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v.replace(/&(?:quot|#39|lt|gt|amp);/g, (e) => ENTITIES[e])]));
+function docMedia({ content, reference_map: refs3 }) {
+  const marker = content.lastIndexOf(AI_MARKER);
+  const media2 = [], sources = [];
+  for (const match3 of content.matchAll(/<(img|source)\b[^>]*>/g)) {
+    const kind = match3[1];
+    const attr = attrs(match3[0]);
+    const a = { ...attr, ...refs3?.[kind]?.[attr.ref] };
+    const token = a.token ?? a.src;
+    if (a.url || !/^\w+$/.test(token ?? "")) continue;
+    const isSource = kind === "source" && marker >= 0 && match3.index > marker && /\.md$/i.test(a.name ?? "");
+    (isSource ? sources : media2).push({ name: a.name ?? null, token });
+  }
+  return { media: media2, sources };
+}
 var segments = (xml) => xml.replace(/<whiteboard[\s\S]*?<\/whiteboard>/g, "<>").split(/<[^>]*>/).map((s) => s.replace(/&(?:quot|#39|lt|gt|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, ""));
 function missing(sent, received) {
   const text2 = segments(received).join("");
@@ -221101,30 +221145,91 @@ function missing(sent, received) {
   }
   return problems;
 }
+function verifyPublished(xml, doc, warnings2) {
+  try {
+    const document2 = fetchDocument(doc);
+    const problems = [...warnings2, ...missing(xml, document2.content)];
+    if (docMedia(document2).sources.length !== 1) problems.push("\u672A\u786E\u8BA4\u552F\u4E00\u7684\u6587\u672B\u6E90\u7801\u9644\u4EF6");
+    return { revision: document2.revision_id, problems };
+  } catch (err) {
+    return { problems: [...warnings2, `\u56DE\u8BFB\u5931\u8D25\uFF1A${err.message}`] };
+  }
+}
 function publish(xml, { parent, cwd }) {
   const flag = parent === "my_library" ? "--parent-position my_library" : `--parent-token ${parentToken(parent)}`;
   const { document: document2, warnings: warnings2 = [] } = lark(`docs +create --as user --doc-format xml --content - ${flag}`, { cwd, input: xml });
-  return { url: document2.url, documentId: document2.document_id, problems: [...warnings2, ...missing(xml, fetchDoc(document2.document_id))] };
+  return { url: document2.url, documentId: document2.document_id, ...verifyPublished(xml, document2.document_id, warnings2) };
 }
-function overwrite(xml, { doc, cwd }) {
-  const { warnings: warnings2 = [] } = lark(`docs +update --as user --doc ${docRef(doc)} --command overwrite --doc-format xml --content -`, { cwd, input: xml });
-  return { url: doc, problems: [...warnings2, ...missing(xml, fetchDoc(doc))] };
+function downloadMedia(token, dir, out) {
+  const result = lark(`docs +media-download --as user --token ${token} --output ./${out} --overwrite`, { cwd: dir });
+  const path = resolve4(dir, result.saved_path);
+  if (dirname5(path) !== resolve4(dir)) throw new Error("\u4E0B\u8F7D\u7ED3\u679C\u4E0D\u5728\u6307\u5B9A\u7684\u7F13\u5B58\u76EE\u5F55");
+  const data = readFileSync5(path);
+  rmSync(path);
+  return data;
+}
+async function reuseMedia(xml, document2, cwd) {
+  const { media: media2, sources } = docMedia(document2);
+  const dir = mkdtempSync(join5(tmpdir2(), "publisher-compare-"));
+  try {
+    const matches2 = /* @__PURE__ */ new Map();
+    const updated = xml.replace(/<(img|source) path="@\.\/[^"]+"[^>]*>/g, (tag, kind) => {
+      const { path, name } = attrs(tag);
+      if (!name || /\.md$/i.test(name)) return tag;
+      const existing = media2.find((r) => r.name === name);
+      if (!existing) return tag;
+      if (!matches2.has(path)) {
+        const local = readFileSync5(resolve4(cwd, path.slice(3)));
+        const same = local.equals(downloadMedia(existing.token, dir, "original.bin"));
+        matches2.set(path, same ? existing.token : null);
+      }
+      const token = matches2.get(path);
+      return token ? tag.replace(/path="[^"]*"/, `${kind === "img" ? "src" : "token"}="${token}"`) : tag;
+    });
+    const boards = [...document2.content.matchAll(/<whiteboard\b[^>]*>/g)].map((m) => attrs(m[0]).token);
+    if (!boards.length || !updated.includes("<whiteboard ") || sources.length !== 1) return updated;
+    const previous = await boardXml(downloadMedia(sources[0].token, dir, "previous.md").toString("utf8"));
+    if (previous.length !== boards.length) throw new Error("\u7EBF\u4E0A\u753B\u677F\u6570\u91CF\u4E0E\u6E90\u7801\u4E0D\u4E00\u81F4\uFF0C\u8BF7\u5148\u6838\u5BF9\u6587\u6863");
+    return updated.replace(/<whiteboard [^>]*>[\s\S]*?<\/whiteboard>/g, (tag) => {
+      const index2 = previous.indexOf(tag);
+      if (index2 < 0 || !/^\w+$/.test(boards[index2] ?? "")) return tag;
+      previous[index2] = null;
+      return `<whiteboard src="${boards[index2]}"/>`;
+    });
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+}
+async function overwrite(xml, { doc, cwd, revision }) {
+  const current = fetchDocument(doc);
+  if (revision && String(current.revision_id) !== String(revision)) throw new Error("\u4E91\u6587\u6863\u7248\u672C\u5DF2\u53D8\u5316\uFF0C\u8BF7\u5148\u6838\u5BF9\u6539\u52A8\uFF0C\u672A\u8986\u76D6");
+  revision = current.revision_id;
+  const content = await reuseMedia(xml, current, cwd);
+  const base = /^\d+$/.test(revision) ? ` --revision-id ${revision}` : "";
+  const { warnings: warnings2 = [] } = lark(`docs +update --as user --doc ${docRef(doc)} --command overwrite${base} --doc-format xml --content -`, { cwd, input: content });
+  return { url: doc, ...verifyPublished(xml, doc, warnings2) };
 }
 
 // src/links.mjs
-import { readFileSync as readFileSync5, writeFileSync as writeFileSync2 } from "node:fs";
+import { readFileSync as readFileSync6, writeFileSync as writeFileSync2 } from "node:fs";
 var NOTE = "\u98DE\u4E66\u5728\u7EBF\u7248\uFF08\u81EA\u52A8\u7EF4\u62A4\uFF09";
 var linkDef = (label) => new RegExp(`^ {0,3}\\[${label}\\]:[ \\t]*<?([^\\s>]+)>?.*$`, "mi");
 var ANY_LINK_DEF = /^ {0,3}\[feishu-[\w-]+\]:/;
 var readLink = (text2, label) => linkDef(label).exec(text2)?.[1] ?? null;
-function writeLink(mdPath, label, link3) {
-  const text2 = readFileSync5(mdPath, "utf8");
-  const line = `[${label}]: ${link3} "${NOTE}"`;
+function docRevision(text2) {
+  const line = linkDef("feishu-doc").exec(text2)?.[0] ?? "";
+  return / rev=(\d+)"\s*$/.exec(line)?.[1];
+}
+function writeLink(mdPath, label, link3, revision) {
+  const text2 = readFileSync6(mdPath, "utf8");
+  const rev = /^\d+$/.test(revision) ? ` rev=${revision}` : "";
+  const line = `[${label}]: ${link3} "${NOTE}${rev}"`;
   if (readLink(text2, label)) return writeFileSync2(mdPath, text2.replace(linkDef(label), line));
-  const body = text2.trimEnd();
-  const eol = body.includes("\r\n") ? "\r\n" : "\n";
+  const eol = text2.includes("\r\n") ? "\r\n" : "\n";
+  const body = text2.replace(/(?:\r?\n)+$/, "");
   const gap = ANY_LINK_DEF.test(body.split(/\r?\n/).pop()) ? eol : eol + eol;
-  writeFileSync2(mdPath, `${body}${gap}${line}${eol}`);
+  const prefix = text2.endsWith(eol + eol) ? text2 : body + gap;
+  writeFileSync2(mdPath, `${prefix}${line}${eol}`);
 }
 function wikiToken(link3, what) {
   const token = /\/wiki\/(\w+)/.exec(link3)?.[1];
@@ -221133,10 +221238,6 @@ function wikiToken(link3, what) {
 }
 
 // src/feishu-hosting.mjs
-var KINDS2 = {
-  html: { label: "feishu-html", create: "drive +upload", overwrite: "drive +upload" },
-  md: { label: "feishu-md", create: "markdown +create", overwrite: "markdown +overwrite" }
-};
 function destination(parent) {
   if (parent === "my_library") return { space: lark("api GET /open-apis/wiki/v2/spaces/my_library --as user").space.space_id, flag: "" };
   return wikiDestination(wikiToken(parent, "feishuHosting.parent "));
@@ -221199,8 +221300,8 @@ function sortPublishedDoc(parent, { url, documentId }) {
   if (!doc) throw new Error("\u5728\u6307\u5B9A\u77E5\u8BC6\u5E93\u76EE\u5F55\u4E2D\u672A\u627E\u5230\u65B0\u5EFA\u7684\u4E91\u6587\u6863");
   sortChildren(dest, [doc.node_token], nodes);
 }
-function createIn({ space, flag }, command, path) {
-  const { file_token, url } = lark(`${command} --as user --file ${quote(path)}`);
+function createIn({ space, flag }, path) {
+  const { file_token, url } = lark(`drive +upload --as user --file ${quote(path)}`);
   try {
     const moved = lark(`wiki +move --as user --obj-type file --obj-token ${file_token} --target-space-id ${space} ${flag}`);
     if (!moved.wiki_token) throw new Error(`\u79FB\u5165\u77E5\u8BC6\u5E93\u672A\u5B8C\u6210\uFF1A${JSON.stringify(moved)}`);
@@ -221211,21 +221312,23 @@ function createIn({ space, flag }, command, path) {
   }
 }
 function fileToken(link3, label) {
+  const token = /^https:\/\/[\w.-]+\/file\/(\w+)/.exec(link3)?.[1];
+  if (token) return token;
   const node = lark(`wiki +node-get --as user --node-token ${wikiToken(link3, `[${label}] `)}`);
   if (node.obj_type !== "file") throw new Error(`[${label}] \u6307\u5411\u7684\u4E0D\u662F\u6587\u4EF6\uFF08${node.obj_type}\uFF09\uFF1A${link3}`);
   return node.obj_token;
 }
-function sync(kind, path, mdPath, dest) {
-  const { label, create: create3, overwrite: overwrite2 } = KINDS2[kind];
-  const link3 = readLink(readFileSync6(mdPath, "utf8"), label);
+function syncHtml(path, mdPath, dest) {
+  const label = "feishu-html";
+  const link3 = readLink(readFileSync7(mdPath, "utf8"), label);
   if (!link3) {
-    const created = createIn(dest(), create3, path);
+    const created = createIn(dest(), path);
     writeLink(mdPath, label, created.link);
     return { ...created, created: true };
   }
   try {
     const token = fileToken(link3, label);
-    lark(`${overwrite2} --as user --file ${quote(path)} --file-token ${token}`);
+    lark(`drive +upload --as user --file ${quote(path)} --file-token ${token}`);
     return { link: link3, token, created: false };
   } catch (err) {
     throw new Error(`${err.message}
@@ -221235,25 +221338,23 @@ function sync(kind, path, mdPath, dest) {
 function hostDocs(htmlPath, mdPath, { parent }) {
   let target;
   const dest = () => target ??= destination(parent);
-  const html = sync("html", htmlPath, mdPath, dest);
-  const md = sync("md", mdPath, mdPath, dest);
-  if (md.created) lark(`markdown +overwrite --as user --file ${quote(mdPath)} --file-token ${md.token}`);
-  rmSync(htmlPath);
+  const html = syncHtml(htmlPath, mdPath, dest);
+  rmSync2(htmlPath);
   let sortError = null;
   if (parent !== "my_library") {
-    const created = [html, md].filter((file) => file.created).map((file) => wikiToken(file.link, ""));
+    const created = html.created ? [wikiToken(html.link, "")] : [];
     try {
       sortChildren(dest(), created);
     } catch (err) {
       sortError = err.message;
     }
   }
-  return { html, md, sortError };
+  return { html, sortError };
 }
 
 // src/migrate.mjs
-import { readFileSync as readFileSync7, readdirSync as readdirSync2 } from "node:fs";
-import { join as join5 } from "node:path";
+import { readFileSync as readFileSync8, readdirSync as readdirSync2 } from "node:fs";
+import { join as join6 } from "node:path";
 var LANG_IDS = {
   "C++": "cpp",
   "C#": "csharp",
@@ -221630,7 +221731,7 @@ function heading3(el, ctx) {
 function loadPumls(dir) {
   if (!dir) return [];
   const files = readdirSync2(dir);
-  const read = (f) => readFileSync7(join5(dir, f), "utf8").replace(/\r\n/g, "\n");
+  const read = (f) => readFileSync8(join6(dir, f), "utf8").replace(/\r\n/g, "\n");
   return files.filter((f) => f.endsWith(".puml")).map((f) => {
     const source = read(f);
     const includes = [...source.matchAll(/^!include\s+(\S+)/gm)].map((m) => ({ name: m[1], body: read(m[1]) }));
@@ -221686,12 +221787,11 @@ ${yamlText.trimEnd()}
 }
 
 // src/pull.mjs
-import { copyFileSync, existsSync as existsSync5, mkdirSync as mkdirSync2, readFileSync as readFileSync8, writeFileSync as writeFileSync3 } from "node:fs";
-import { tmpdir as tmpdir2 } from "node:os";
-import { basename as basename3, dirname as dirname5, extname as extname2, join as join6, resolve as resolve4 } from "node:path";
-var ENTITIES2 = { "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">", "&amp;": "&" };
-var unescape = (s) => s.replace(/&(?:quot|#39|lt|gt|amp);/g, (e) => ENTITIES2[e]);
-var attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, unescape(v)]));
+import { createHash as createHash3 } from "node:crypto";
+import { gunzipSync } from "node:zlib";
+import { copyFileSync, existsSync as existsSync5, lstatSync, mkdirSync as mkdirSync2, mkdtempSync as mkdtempSync2, readFileSync as readFileSync9, writeFileSync as writeFileSync3 } from "node:fs";
+import { tmpdir as tmpdir3 } from "node:os";
+import { basename as basename3, dirname as dirname6, isAbsolute, join as join7, relative as relative3, resolve as resolve5 } from "node:path";
 var fileLink = (link3) => {
   const url = /^https:\/\/[\w.-]+\/(?:wiki|file)\/\w+/.exec(link3)?.[0];
   if (!url) throw new Error(`\u5E94\u4E3A\u98DE\u4E66\u77E5\u8BC6\u5E93\u6216\u4E91\u7A7A\u95F4\u6587\u4EF6\u7684\u94FE\u63A5\uFF1A${link3}`);
@@ -221699,12 +221799,19 @@ var fileLink = (link3) => {
 };
 function download(link3, dir, name) {
   lark(`drive +download --as user --url ${fileLink(link3)} --output ${quote(`./${name}`)} --overwrite`, { cwd: dir });
-  return join6(dir, name);
+  return join7(dir, name);
 }
 function references(text2, mdPath) {
   const [front, source] = splitFrontMatter(text2);
   const media2 = localMedia(createMd().parse(source, { front }), mdPath).map((r) => r.src);
   return { media: media2, css: front.css ?? null };
+}
+function embeddedMarkdown(html) {
+  const match3 = /<script type="application\/octet-stream" id="m2h-markdown" data-sha256="([a-f0-9]{64})">([A-Za-z0-9+/=]+)<\/script>/.exec(html);
+  if (!match3) throw new Error("HTML \u6CA1\u6709\u5B8C\u6574\u7684\u5185\u5D4C Markdown\uFF0C\u8BF7\u63D0\u4F9B\u539F\u59CB .md \u6216\u65E7\u7248\u6258\u7BA1\u7684 .md \u94FE\u63A5");
+  const bytes = gunzipSync(Buffer.from(match3[2], "base64"), { maxOutputLength: 64 * 1024 * 1024 });
+  if (createHash3("sha256").update(bytes).digest("hex") !== match3[1]) throw new Error("\u5185\u5D4C Markdown \u6821\u9A8C\u5931\u8D25");
+  return bytes;
 }
 function htmlResources(html) {
   const main2 = html.slice(html.indexOf('<main class="hs-doc"'), html.lastIndexOf("</main>"));
@@ -221714,22 +221821,17 @@ function htmlResources(html) {
     return data == null ? null : { src: a["data-m2h-src"] ?? null, data: () => Buffer.from(data, "base64") };
   }).filter(Boolean);
   const css = /<style data-m2h-src="([^"]*)">\n([\s\S]*?)\n<\/style>/.exec(html) ?? /<style id="m2h-presets">[\s\S]*?<\/style>\n<style()>\n([\s\S]*?)\n<\/style>\n<\/head>/.exec(html);
-  return { media: media2, css: css && { src: css[1] ? unescape(css[1]) : null, data: () => Buffer.from(`${css[2]}
+  return { media: media2, css: css && { src: css[1] ? unescape(css[1]) : null, data: () => Buffer.from(html.includes('id="m2h-markdown"') ? css[2] : `${css[2]}
 `) } };
 }
-function docResources(doc, dir) {
-  const media2 = [];
-  for (const [tag, kind] of fetchDoc(doc).matchAll(/<(img|source)\b[^>]*>/g)) {
-    const a = attrs(tag);
-    const token = kind === "img" ? a.src : a.token;
-    if (a.url || !/^\w+$/.test(token ?? "")) continue;
-    const out = `media-${media2.length + 1}`;
-    media2.push({
-      name: a.name ?? null,
-      data: () => readFileSync8(lark(`docs +media-download --as user --token ${token} --output ./${out} --overwrite`, { cwd: dir }).saved_path)
-    });
-  }
-  return { media: media2, css: null };
+function docResources(link3, dir) {
+  const document2 = fetchDocument(link3);
+  const { media: media2, sources } = docMedia(document2);
+  const resource = ({ name, token }, i) => ({
+    name,
+    data: () => downloadMedia(token, dir, `media-${i}`)
+  });
+  return { media: media2.map(resource), css: null, sources: sources.map((s) => resource(s, "source.md")), revision: document2.revision_id };
 }
 function match2(refs3, resources) {
   const found = /* @__PURE__ */ new Map();
@@ -221740,53 +221842,106 @@ function match2(refs3, resources) {
     const hit = bySrc.find((r) => r.src === src) ?? byName.find((r) => r.name === nameOf(src));
     if (hit) found.set(src, hit);
   }
-  if (found.size === new Set(refs3).size || bySrc.length) return found;
+  if (found.size === new Set(refs3).size || bySrc.length || byName.length && byName.length === resources.length) return found;
   if (refs3.length !== resources.length) {
     throw new Error(`\u6309\u987A\u5E8F\u5BF9\u5E94\u5931\u8D25\uFF1A.md \u5F15\u7528\u4E86 ${refs3.length} \u5904\u672C\u5730\u8D44\u6E90\uFF0C\u6765\u6E90\u91CC\u6709 ${resources.length} \u4E2A\uFF0C\u4E14\u6CA1\u6709\u53EF\u7528\u7684\u8DEF\u5F84\u6216\u6587\u4EF6\u540D\u6807\u8BB0`);
   }
   refs3.forEach((src, i) => found.has(src) || found.set(src, resources[i]));
   return found;
 }
-function sourceOf(text2, from) {
-  if (!from) {
-    const html = readLink(text2, "feishu-html");
-    if (html) return { kind: "html", link: html };
-    const doc = readLink(text2, "feishu-doc");
-    if (doc) return { kind: "doc", link: doc };
-    throw new Error(".md \u672B\u5C3E\u6CA1\u6709 [feishu-html] \u6216 [feishu-doc] \u94FE\u63A5\uFF0C\u7528 --from \u6307\u5B9A\u8D44\u6E90\u6765\u6E90\uFF08\u6258\u7BA1\u7684 HTML \u6216\u53D1\u5E03\u7684\u4E91\u6587\u6863\uFF09");
+function identify(input) {
+  if (/^https:\/\/[\w.-]+\/docx\//.test(input)) return { kind: "doc", link: docRef(input) };
+  if (!/^https:\/\//.test(input)) {
+    if (!/\.html?$/i.test(input)) throw new Error("\u672C\u5730\u53D6\u56DE\u8BF7\u63D0\u4F9B HTML \u6587\u4EF6\u8DEF\u5F84");
+    return { kind: "html", link: resolve5(input), local: true };
   }
-  if (/\/docx\//.test(from)) return { kind: "doc", link: from };
-  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(from, "--from ")}`);
-  return { kind: node.obj_type === "docx" ? "doc" : "html", link: from };
+  const link3 = fileLink(input);
+  if (link3.includes("/file/")) return { kind: "file", link: link3 };
+  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(link3, "")}`);
+  if (node.obj_type === "docx") return { kind: "doc", link: link3 };
+  if (node.obj_type !== "file") throw new Error("\u8BE5\u77E5\u8BC6\u5E93\u8282\u70B9\u4E0D\u662F\u6587\u4EF6\u6216\u4E91\u6587\u6863");
+  return { kind: /\.md$/i.test(node.title) ? "md" : "html", link: link3 };
+}
+function readSource(source, dir) {
+  if (source.kind === "doc") return docResources(source.link, dir);
+  const path = source.local ? source.link : download(source.link, dir, "download.bin");
+  const content = readFileSync9(path, "utf8");
+  if (source.kind === "file") {
+    source.kind = /^\s*(?:<!doctype html|<html\b)/i.test(content) ? "html" : "md";
+  }
+  if (source.kind === "md") {
+    if (content.includes("\0") || /^\s*<!doctype html/i.test(content)) throw new Error("\u53D6\u56DE\u7684\u6587\u4EF6\u4E0D\u662F Markdown");
+    return { text: content };
+  }
+  return { ...htmlResources(content), html: content };
+}
+function legacySource(text2) {
+  const html = readLink(text2, "feishu-html");
+  if (html) return { kind: "html", link: fileLink(html) };
+  const doc = readLink(text2, "feishu-doc");
+  if (doc) return { kind: "doc", link: docRef(doc) };
+  throw new Error("\u65E7\u7248 .md \u6CA1\u6709\u8D44\u6E90\u94FE\u63A5\uFF0C\u8BF7\u7528 --from \u6307\u5B9A HTML \u6216\u4E91\u6587\u6863");
+}
+function extract(input, dir, from) {
+  const origin = identify(input);
+  const data = readSource(origin, dir);
+  let bytes;
+  if (origin.kind === "html") bytes = embeddedMarkdown(data.html);
+  else if (origin.kind === "doc") {
+    if (data.sources.length !== 1) throw new Error("\u672A\u627E\u5230\u552F\u4E00\u7684 Markdown-Publisher \u6587\u672B\u6E90\u7801\u9644\u4EF6\uFF0C\u8BF7\u63D0\u4F9B\u539F\u59CB .md \u6216\u6258\u7BA1\u7684 HTML");
+    bytes = data.sources[0].data();
+  } else bytes = Buffer.from(data.text);
+  const cachedMd = join7(dir, "working.md");
+  writeFileSync3(join7(dir, "original.md"), bytes);
+  writeFileSync3(cachedMd, bytes);
+  if (origin.kind === "doc") writeLink(cachedMd, "feishu-doc", origin.link, data.revision);
+  if (origin.kind === "html" && !origin.local) writeLink(cachedMd, "feishu-html", origin.link);
+  const source = from ? identify(from) : origin.kind === "md" ? legacySource(data.text) : origin;
+  const res = source === origin ? data : readSource(source, dir);
+  if (!res.media) throw new Error("--from \u5FC5\u987B\u6307\u5411 HTML \u6216\u98DE\u4E66\u4E91\u6587\u6863");
+  return { cachedMd, source, res };
+}
+function assetPath(target, src, css) {
+  const base = dirname6(resolve5(target));
+  const path = css ? src : decodeURIComponent(src.replace(/[?#].*$/, ""));
+  const out = resolve5(base, path);
+  const rel = relative3(base, out);
+  if (isAbsolute(path) || isAbsolute(rel) || /^\.\.([\\/]|$)/.test(rel) || /[:\0]/.test(path) || !(css ? /\.css$/i : /\.(png|jpe?g|gif|webp|avif|bmp|svg|mp4|m4v|webm|ogv|ogg|mov)$/i).test(out)) {
+    throw new Error(`\u8D44\u6E90\u8DEF\u5F84\u4E0D\u5B89\u5168\u6216\u7C7B\u578B\u4E0D\u652F\u6301\uFF1A${src}`);
+  }
+  for (let current = out; relative3(base, current); current = dirname6(current)) {
+    if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`\u8D44\u6E90\u8DEF\u5F84\u542B\u7B26\u53F7\u94FE\u63A5\uFF1A${src}`);
+  }
+  return out;
 }
 function place(files, force) {
-  const sameBytes = (a, b) => readFileSync8(a).equals(readFileSync8(b));
+  const sameBytes = (a, b) => readFileSync9(a).equals(readFileSync9(b));
   const todo = files.filter((f) => !existsSync5(f.to) || !sameBytes(f.from, f.to));
   const conflicts = todo.filter((f) => existsSync5(f.to)).map((f) => f.to);
   if (conflicts.length && !force) throw new Error(`\u672C\u5730\u5DF2\u6709\u5185\u5BB9\u4E0D\u540C\u7684\u6587\u4EF6\uFF0C\u52A0 --force \u8986\u76D6\uFF1A
   ${conflicts.join("\n  ")}`);
   for (const f of todo) {
-    mkdirSync2(dirname5(f.to), { recursive: true });
+    mkdirSync2(dirname6(f.to), { recursive: true });
     copyFileSync(f.from, f.to);
   }
   return todo.map((f) => f.to);
 }
-function pull(mdLink, target, { from = null, cache = null, force = false } = {}) {
-  const dir = resolve4(cache ?? join6(tmpdir2(), "markdown-publisher-pull", fileLink(mdLink).split("/").pop()));
-  mkdirSync2(join6(dir, "assets"), { recursive: true });
-  const cachedMd = download(mdLink, dir, basename3(target));
-  const text2 = readFileSync8(cachedMd, "utf8");
-  const source = sourceOf(text2, from);
-  const res = source.kind === "html" ? htmlResources(readFileSync8(download(source.link, dir, `${basename3(target, extname2(target))}.html`), "utf8")) : docResources(source.link, dir);
+function pull(input, target, { from = null, cache = null, force = false } = {}) {
+  if (!/\.md$/i.test(target)) throw new Error("\u53D6\u56DE\u76EE\u6807\u5FC5\u987B\u4E3A .md");
+  const root = resolve5(cache ?? tmpdir3());
+  mkdirSync2(root, { recursive: true });
+  const dir = mkdtempSync2(join7(root, "markdown-publisher-"));
+  const { cachedMd, source, res } = extract(input, dir, from);
+  const text2 = readFileSync9(cachedMd, "utf8");
   const refs3 = references(text2, target);
   const found = match2(refs3.media, res.media);
   if (refs3.css && res.css) found.set(refs3.css, res.css);
-  const files = [{ from: cachedMd, to: resolve4(target) }];
+  const files = [{ from: cachedMd, to: resolve5(target) }];
   [...found].forEach(([src, r], i) => {
-    const path = decodeURIComponent(src.replace(/[?#].*$/, ""));
-    const cached = join6(dir, "assets", `${i + 1}-${basename3(path)}`);
+    const to = assetPath(target, src, src === refs3.css);
+    const cached = join7(dir, `asset-${i + 1}-${basename3(to)}`);
     writeFileSync3(cached, r.data());
-    files.push({ from: cached, to: resolve4(dirname5(resolve4(target)), path) });
+    files.push({ from: cached, to });
   });
   const missing2 = [.../* @__PURE__ */ new Set([...refs3.media, ...refs3.css ? [refs3.css] : []])].filter((src) => !found.has(src));
   return { cache: dir, source, written: place(files, force), missing: missing2 };
@@ -221799,7 +221954,7 @@ function ownText(el) {
   clone.querySelectorAll("ul, ol, .hs-num, .hs-anchor").forEach((n) => n.remove());
   return norm(clone.textContent);
 }
-function extract(html) {
+function extract2(html) {
   const { document: document2 } = parseHTML(html);
   const main2 = document2.querySelector("main.hs-doc");
   const all = (sel) => [...main2.querySelectorAll(sel)];
@@ -221829,7 +221984,7 @@ function extract(html) {
   };
 }
 function compare(origHtml, newHtml) {
-  const a = extract(origHtml), b = extract(newHtml);
+  const a = extract2(origHtml), b = extract2(newHtml);
   const report = [];
   let ok = true;
   for (const key2 of Object.keys(a)) {
@@ -221859,7 +222014,7 @@ var USAGE = `\u7528\u6CD5\uFF1A
   node m2h.mjs feishu <doc.md> --parent <my_library | \u77E5\u8BC6\u5E93\u8282\u70B9\u6216\u6587\u4EF6\u5939\u7684\u94FE\u63A5 / token>
   node m2h.mjs feishu <doc.md> --overwrite
   node m2h.mjs check <doc.md>
-  node m2h.mjs pull <\u98DE\u4E66 .md \u94FE\u63A5> <doc.md> [--from <\u6258\u7BA1\u7684 HTML \u6216\u4E91\u6587\u6863\u94FE\u63A5>] [--cache <\u76EE\u5F55>] [--force]
+  node m2h.mjs pull <\u672C\u5730 HTML \u8DEF\u5F84\u6216\u98DE\u4E66\u94FE\u63A5> <doc.md> [--from <\u6258\u7BA1\u7684 HTML \u6216\u4E91\u6587\u6863\u94FE\u63A5>] [--cache <\u76EE\u5F55>] [--force]
   node m2h.mjs migrate <page.html> <doc.md> [--puml-dir <\u76EE\u5F55>]
   node m2h.mjs verify <\u539F\u9875\u9762.html> <\u5BFC\u51FA\u9875\u9762.html>
   node m2h.mjs render <\u56FE.puml | -> [-o <out.svg>]`;
@@ -221878,10 +222033,11 @@ async function main([command, ...args]) {
     const out = option(args, "-o");
     const offline = hasFlag(args, "--offline");
     const [input] = args;
-    if (!input) throw new Error(USAGE);
+    if (!input || !/\.md$/i.test(input)) throw new Error(USAGE);
     const { feishuHosting } = loadConfig(input);
-    const outPath = out ?? resolve5(input).replace(/\.md$/i, "") + ".html";
-    const { html, warnings: warnings2 } = await renderDocument(readFileSync9(input, "utf8"), { mdPath: input, outPath });
+    const outPath = out ?? resolve6(input).replace(/\.md$/i, "") + ".html";
+    if (resolve6(outPath) === resolve6(input)) throw new Error("\u8F93\u51FA\u6587\u4EF6\u4E0D\u80FD\u8986\u76D6 Markdown \u6E90\u7801");
+    const { html, warnings: warnings2 } = await renderDocument(readFileSync10(input, "utf8"), { mdPath: input, outPath });
     for (const w of warnings2) console.log(`  \u63D0\u793A\uFF1A${w}`);
     if (command === "check") return console.log(`\u53EF\u4EE5\u5BFC\u51FA\uFF1A${input}`);
     writeFileSync4(outPath, html);
@@ -221889,9 +222045,9 @@ async function main([command, ...args]) {
     if (offline || !feishuHosting?.enabled) return;
     try {
       const hosted = hostDocs(outPath, input, feishuHosting);
-      for (const [name, r] of [["HTML", hosted.html], ["Markdown", hosted.md]]) console.log(`\u5DF2${r.created ? "\u4E0A\u4F20" : "\u8986\u76D6"}\u5230\u98DE\u4E66\uFF1A${name} ${r.link}`);
+      console.log(`\u5DF2${hosted.html.created ? "\u4E0A\u4F20" : "\u8986\u76D6"}\u5230\u98DE\u4E66\uFF1AHTML ${hosted.html.link}\uFF08\u5185\u5D4C Markdown\uFF09`);
       if (hosted.sortError) console.log(`  \u63D0\u793A\uFF1A\u77E5\u8BC6\u5E93\u76EE\u5F55\u6392\u5E8F\u5931\u8D25\uFF0C\u4E0D\u5F71\u54CD\u6258\u7BA1\u7ED3\u679C\uFF1A${hosted.sortError}`);
-      return console.log(`\u672C\u5730 HTML \u5DF2\u5220\u9664${hosted.html.created || hosted.md.created ? `\uFF1B\u65B0\u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E` : ""}`);
+      return console.log(`\u672C\u5730 HTML \u5DF2\u5220\u9664${hosted.html.created ? `\uFF1B\u65B0\u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E` : ""}`);
     } catch (err) {
       throw new Error(`${err.message}
 \u6258\u7BA1\u5230\u98DE\u4E66\u5931\u8D25\uFF08${CONFIG_NAME} \u542F\u7528\u4E86 feishuHosting\uFF09\uFF0C\u672C\u5730 HTML \u5DF2\u4FDD\u7559\uFF1A${outPath}`);
@@ -221903,17 +222059,19 @@ async function main([command, ...args]) {
     const replace3 = hasFlag(args, "--overwrite");
     const [input] = args;
     if (!input || [out, parent, replace3].filter(Boolean).length !== 1) throw new Error(USAGE);
-    const text2 = readFileSync9(input, "utf8");
+    if (out && resolve6(out) === resolve6(input)) throw new Error("\u8F93\u51FA\u6587\u4EF6\u4E0D\u80FD\u8986\u76D6 Markdown \u6E90\u7801");
+    const text2 = readFileSync10(input, "utf8");
     const doc = readLink(text2, "feishu-doc");
     if (replace3 && !doc) throw new Error(`${input} \u672B\u5C3E\u6CA1\u6709 [feishu-doc] \u94FE\u63A5\uFF0C\u5148\u7528 --parent \u53D1\u5E03\u4E00\u7BC7`);
     const { xml, title, warnings: warnings2 } = await renderFeishu(text2, { mdPath: input });
-    const cwd = dirname6(resolve5(input));
+    const cwd = dirname7(resolve6(input));
     let result = { url: out, problems: [] };
     if (out) writeFileSync4(out, xml);
-    else if (replace3) result = overwrite(xml, { doc, cwd });
     else {
-      result = publish(xml, { parent, cwd });
-      writeLink(input, "feishu-doc", result.url);
+      result = replace3 ? await overwrite(xml, { doc, cwd, revision: docRevision(text2) }) : publish(xml, { parent, cwd });
+      writeLink(input, "feishu-doc", result.url, result.revision);
+    }
+    if (parent) {
       try {
         sortPublishedDoc(parent, result);
       } catch (err) {
@@ -221922,6 +222080,7 @@ async function main([command, ...args]) {
     }
     const { url, problems } = result;
     console.log(`${out ? "\u5DF2\u5BFC\u51FA" : `\u5DF2${replace3 ? "\u8986\u76D6" : "\u53D1\u5E03"}\u201C${title}\u201D`} ${url}\uFF08${kb(xml)}\uFF09`);
+    if (!out && result.revision == null) console.log("  \u63D0\u793A\uFF1A\u672A\u83B7\u53D6\u4E91\u6587\u6863\u7248\u672C\uFF0C\u8986\u76D6\u524D\u8BF7\u6838\u5BF9\u7EBF\u4E0A\u6539\u52A8");
     if (parent) console.log(`  \u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E [feishu-doc]\uFF0C\u4E4B\u540E\u7528 --overwrite \u539F\u5730\u8986\u76D6`);
     for (const w of warnings2) console.log(`  \u63D0\u793A\uFF1A${w}`);
     for (const p of problems) console.log(`  \u5185\u5BB9\u7F3A\u5931\uFF1A${p}`);
@@ -221935,7 +222094,7 @@ async function main([command, ...args]) {
     const [link3, target] = args;
     if (!link3 || !target) throw new Error(USAGE);
     const r = pull(link3, target, { from, cache, force });
-    console.log(`\u5DF2\u4E0B\u8F7D\u5230\u7F13\u5B58\u76EE\u5F55 ${r.cache}\uFF08\u8D44\u6E90\u6765\u81EA${r.source.kind === "html" ? "\u6258\u7BA1\u7684 HTML" : "\u4E91\u6587\u6863"} ${r.source.link}\uFF09`);
+    console.log(`\u5DF2\u63D0\u53D6\u5230\u7F13\u5B58\u76EE\u5F55 ${r.cache}\uFF08\u8D44\u6E90\u6765\u81EA${r.source.kind === "html" ? "HTML" : "\u4E91\u6587\u6863"} ${r.source.link}\uFF09`);
     console.log(r.written.length ? `\u5DF2\u5199\u5165\uFF1A
   ${r.written.join("\n  ")}` : "\u672C\u5730\u6587\u4EF6\u5DF2\u662F\u6700\u65B0\uFF0C\u6CA1\u6709\u5199\u5165");
     for (const src of r.missing) console.log(`  \u7F3A\u5C11\u8D44\u6E90\uFF1A${src}\uFF08\u6765\u6E90\u91CC\u627E\u4E0D\u5230\uFF0C\u9700\u8981\u624B\u52A8\u8865\u4E0A\uFF09`);
@@ -221946,7 +222105,7 @@ async function main([command, ...args]) {
     const pumlDir = option(args, "--puml-dir");
     const [input, output] = args;
     if (!input || !output) throw new Error(USAGE);
-    const { md, warnings: warnings2 } = convert(readFileSync9(input, "utf8"), { pumlDir });
+    const { md, warnings: warnings2 } = convert(readFileSync10(input, "utf8"), { pumlDir });
     writeFileSync4(output, md);
     console.log(`\u5DF2\u8F6C\u6362 ${output}\uFF08${kb(md)}\uFF09`);
     for (const w of warnings2) console.log(`  \u8B66\u544A\uFF1A${w}`);
@@ -221955,7 +222114,7 @@ async function main([command, ...args]) {
   if (command === "verify") {
     const [orig, regen] = args;
     if (!orig || !regen) throw new Error(USAGE);
-    const { ok, report } = compare(readFileSync9(orig, "utf8"), readFileSync9(regen, "utf8"));
+    const { ok, report } = compare(readFileSync10(orig, "utf8"), readFileSync10(regen, "utf8"));
     console.log(`${ok ? "\u4E00\u81F4" : "\u6709\u5DEE\u5F02"}\uFF1A${orig} \u2194 ${regen}
 ${report.join("\n")}`);
     process.exitCode = ok ? 0 : 1;
@@ -221965,9 +222124,9 @@ ${report.join("\n")}`);
     const out = option(args, "-o");
     const [input] = args;
     if (!input || input === "-" && !out) throw new Error(USAGE);
-    const outPath = out ?? resolve5(input).replace(/\.(puml|plantuml|pu|txt)$/i, "") + ".svg";
+    const outPath = out ?? resolve6(input).replace(/\.(puml|plantuml|pu|txt)$/i, "") + ".svg";
     if (!/\.svg$/i.test(outPath)) throw new Error(`\u53EA\u652F\u6301\u8F93\u51FA SVG\uFF1A${outPath}`);
-    const svg = await renderPlantUml(readFileSync9(input === "-" ? 0 : input, "utf8"));
+    const svg = await renderPlantUml(readFileSync10(input === "-" ? 0 : input, "utf8"));
     writeFileSync4(outPath, svg);
     return console.log(`\u5DF2\u6E32\u67D3 ${outPath}\uFF08${kb(svg)}\uFF09`);
   }

@@ -1,12 +1,7 @@
-// 把导出的 HTML 和源 .md 托管到飞书知识库：首次上传后在 .md 末尾写入链接定义，之后按链接原地覆盖，链接不变
+// 把内嵌源码的 HTML 托管到飞书知识库：首次上传后在 .md 末尾写入链接定义，之后按链接原地覆盖，链接不变
 import { readFileSync, rmSync } from 'node:fs';
 import { lark, parentToken, quote } from './lark.mjs';
 import { readLink, wikiToken, writeLink } from './links.mjs';
-
-const KINDS = {
-  html: { label: 'feishu-html', create: 'drive +upload', overwrite: 'drive +upload' },
-  md: { label: 'feishu-md', create: 'markdown +create', overwrite: 'markdown +overwrite' },
-};
 
 // 父级：my_library（个人文档库根目录）或知识库节点链接
 function destination(parent) {
@@ -84,8 +79,8 @@ export function sortPublishedDoc(parent, { url, documentId }) {
 }
 
 // 先上传到云空间根目录，再移入知识库
-function createIn({ space, flag }, command, path) {
-  const { file_token, url } = lark(`${command} --as user --file ${quote(path)}`);
+function createIn({ space, flag }, path) {
+  const { file_token, url } = lark(`drive +upload --as user --file ${quote(path)}`);
   try {
     const moved = lark(`wiki +move --as user --obj-type file --obj-token ${file_token} --target-space-id ${space} ${flag}`);
     if (!moved.wiki_token) throw new Error(`移入知识库未完成：${JSON.stringify(moved)}`);
@@ -96,23 +91,25 @@ function createIn({ space, flag }, command, path) {
 }
 
 function fileToken(link, label) {
+  const token = /^https:\/\/[\w.-]+\/file\/(\w+)/.exec(link)?.[1];
+  if (token) return token;
   const node = lark(`wiki +node-get --as user --node-token ${wikiToken(link, `[${label}] `)}`);
   if (node.obj_type !== 'file') throw new Error(`[${label}] 指向的不是文件（${node.obj_type}）：${link}`);
   return node.obj_token;
 }
 
-// 有链接就原地覆盖，没有就新建；每新建一个就立即写入链接，后续步骤失败时重跑也不会重复上传
-function sync(kind, path, mdPath, dest) {
-  const { label, create, overwrite } = KINDS[kind];
+// 只托管 HTML，历史 [feishu-md] 链接保留，不再创建或更新独立的 .md。
+function syncHtml(path, mdPath, dest) {
+  const label = 'feishu-html';
   const link = readLink(readFileSync(mdPath, 'utf8'), label);
   if (!link) {
-    const created = createIn(dest(), create, path);
+    const created = createIn(dest(), path);
     writeLink(mdPath, label, created.link);
     return { ...created, created: true };
   }
   try {
     const token = fileToken(link, label);
-    lark(`${overwrite} --as user --file ${quote(path)} --file-token ${token}`);
+    lark(`drive +upload --as user --file ${quote(path)} --file-token ${token}`);
     return { link, token, created: false };
   } catch (err) {
     throw new Error(`${err.message}\n飞书上的文件已删除或无权访问时，删掉 .md 末尾的 [${label}] 行后重新 build，会上传为新文件`);
@@ -123,16 +120,13 @@ function sync(kind, path, mdPath, dest) {
 export function hostDocs(htmlPath, mdPath, { parent }) {
   let target;
   const dest = () => (target ??= destination(parent));
-  const html = sync('html', htmlPath, mdPath, dest);
-  const md = sync('md', mdPath, mdPath, dest);
-  // 新建的 .md 上传时还没有自己的链接，补传一次
-  if (md.created) lark(`markdown +overwrite --as user --file ${quote(mdPath)} --file-token ${md.token}`);
+  const html = syncHtml(htmlPath, mdPath, dest);
   rmSync(htmlPath);
   // 个人文档库根目录里还有用户自己的文档，不整理；排序只影响观感，失败不算托管失败
   let sortError = null;
   if (parent !== 'my_library') {
-    const created = [html, md].filter(file => file.created).map(file => wikiToken(file.link, ''));
+    const created = html.created ? [wikiToken(html.link, '')] : [];
     try { sortChildren(dest(), created); } catch (err) { sortError = err.message; }
   }
-  return { html, md, sortError };
+  return { html, sortError };
 }
