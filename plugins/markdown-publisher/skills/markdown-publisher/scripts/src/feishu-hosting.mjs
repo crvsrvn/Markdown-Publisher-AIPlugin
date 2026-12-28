@@ -1,6 +1,6 @@
 // 把导出的 HTML 和源 .md 托管到飞书知识库：首次上传后在 .md 末尾写入链接定义，之后按链接原地覆盖，链接不变
 import { readFileSync, rmSync } from 'node:fs';
-import { lark, quote } from './lark.mjs';
+import { lark, parentToken, quote } from './lark.mjs';
 import { readLink, wikiToken, writeLink } from './links.mjs';
 
 const KINDS = {
@@ -11,15 +11,12 @@ const KINDS = {
 // 父级：my_library（个人文档库根目录）或知识库节点链接
 function destination(parent) {
   if (parent === 'my_library') return { space: lark('api GET /open-apis/wiki/v2/spaces/my_library --as user').space.space_id, flag: '' };
-  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, 'feishuHosting.parent ')}`);
-  return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
+  return wikiDestination(wikiToken(parent, 'feishuHosting.parent '));
 }
 
-// 排序分组：给人读的成品（.html 和 feishu 命令发布的云文档）在上，.md 在下，其他节点垫底
-function group(node) {
-  if (node.obj_type === 'docx') return 0;
-  if (node.obj_type !== 'file') return 2;
-  return /\.html?$/i.test(node.title) ? 0 : /\.md$/i.test(node.title) ? 1 : 2;
+function wikiDestination(token) {
+  const node = lark(`wiki +node-get --as user --node-token ${token}`);
+  return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
 }
 
 function children({ space, parent }) {
@@ -35,18 +32,21 @@ function children({ space, parent }) {
   return nodes;
 }
 
-// 本次新建的节点（created 是它们的 node_token）排到组内最前，其余 HTML 和云文档保留手动顺序。
-// 同名文件按出现次序配对，未配对的 Markdown 保持相对顺序排在组尾。
+// 新成品置顶，其余非 .md 节点保持手动顺序。.md 统一在下，按同名 HTML 或云文档的出现次序配对。
 export function planMoves(nodes, created = []) {
   const isNew = node => created.includes(node.node_token);
-  const groups = [[], [], []];
-  for (const node of [...nodes.filter(isNew), ...nodes.filter(node => !isNew(node))]) groups[group(node)].push(node);
-  const [docs, markdown, others] = groups;
+  const nonMarkdown = [], markdown = [];
+  for (const node of [...nodes.filter(isNew), ...nodes.filter(node => !isNew(node))]) {
+    if (node.obj_type === 'file' && /\.md$/i.test(node.title)) markdown.push(node);
+    else nonMarkdown.push(node);
+  }
   const ranks = new Map();
-  for (let index = docs.length - 1; index >= 0; index--) {
-    const node = docs[index];
-    if (node.obj_type !== 'file') continue;
-    const name = node.title.replace(/\.html?$/i, '');
+  for (let index = nonMarkdown.length - 1; index >= 0; index--) {
+    const node = nonMarkdown[index];
+    let name;
+    if (node.obj_type === 'docx') name = node.title;
+    else if (node.obj_type === 'file' && /\.html?$/i.test(node.title)) name = node.title.replace(/\.html?$/i, '');
+    else continue;
     if (!ranks.has(name)) ranks.set(name, []);
     ranks.get(name).push(index);
   }
@@ -57,7 +57,7 @@ export function planMoves(nodes, created = []) {
     if (rank === undefined) unmatched.push(node);
     else matched[rank] = node;
   }
-  const order = [...docs, ...matched.filter(Boolean), ...unmatched, ...others];
+  const order = [...nonMarkdown, ...matched.filter(Boolean), ...unmatched];
 
   // 只能移到末尾，未移动的节点必然构成目标前缀。在原序列中贪心匹配最长的这种子序列，剩余节点各移一次即最少。
   let kept = 0;
@@ -67,8 +67,20 @@ export function planMoves(nodes, created = []) {
   return order.slice(kept);
 }
 
-function sortChildren(dest, created) {
-  for (const node of planMoves(children(dest), created)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+function sortChildren(dest, created, nodes = children(dest)) {
+  for (const node of planMoves(nodes, created)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+}
+
+// 新建云文档的链接可能是 /wiki/ 或 /docx/。只在指定父级中按节点或文档标识定位，避免同名误排。
+export function sortPublishedDoc(parent, { url, documentId }) {
+  if (parent === 'my_library' || parent.includes('/drive/folder/')) return;
+  const dest = wikiDestination(parentToken(parent));
+  const nodes = children(dest);
+  const token = /\/wiki\/(\w+)/.exec(url)?.[1] ?? documentId;
+  const doc = nodes.find(node => node.obj_type === 'docx' && node.node_type !== 'shortcut' &&
+    (node.node_token === token || node.obj_token === documentId));
+  if (!doc) throw new Error('在指定知识库目录中未找到新建的云文档');
+  sortChildren(dest, [doc.node_token], nodes);
 }
 
 // 先上传到云空间根目录，再移入知识库

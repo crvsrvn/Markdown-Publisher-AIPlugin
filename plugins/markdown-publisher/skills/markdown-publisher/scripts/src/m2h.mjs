@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { CONFIG_NAME, loadConfig } from './config.mjs';
 import { renderFeishu } from './feishu.mjs';
-import { hostDocs } from './feishu-hosting.mjs';
+import { hostDocs, sortPublishedDoc } from './feishu-hosting.mjs';
 import { overwrite, publish } from './lark.mjs';
 import { readLink, writeLink } from './links.mjs';
 import { convert } from './migrate.mjs';
@@ -86,6 +86,8 @@ async function main([command, ...args]) {
     else {
       result = publish(xml, { parent, cwd });
       writeLink(input, 'feishu-doc', result.url);
+      try { sortPublishedDoc(parent, result); }
+      catch (err) { warnings.push(`知识库目录排序失败，不影响发布结果：${err.message}`); }
     }
     const { url, problems } = result;
     console.log(`${out ? '已导出' : `已${replace ? '覆盖' : '发布'}“${title}”`} ${url}（${kb(xml)}）`);

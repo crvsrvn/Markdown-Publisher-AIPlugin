@@ -32,11 +32,10 @@ export function docRef(link) {
 export const fetchDoc = doc => lark(`docs +fetch --as user --doc ${docRef(doc)}`, {}).document.content;
 
 // 父级：my_library（个人文档库）、知识库节点或文件夹的链接 / token
-function parentFlag(parent) {
-  if (parent === 'my_library') return '--parent-position my_library';
+export function parentToken(parent) {
   const token = /\/(?:wiki|drive\/folder)\/(\w+)/.exec(parent)?.[1] ?? parent;
   if (!/^\w+$/.test(token)) throw new Error(`--parent 应为 my_library，或知识库节点、文件夹的链接 / token：${parent}`);
-  return `--parent-token ${token}`;
+  return token;
 }
 
 const ENTITIES = { '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&' };
@@ -58,8 +57,9 @@ function missing(sent, received) {
 
 // cwd 是 .md 所在目录，XML 里的本地图片路径相对它；XML 走标准输入，不落临时文件
 export function publish(xml, { parent, cwd }) {
-  const { document, warnings = [] } = lark(`docs +create --as user --doc-format xml --content - ${parentFlag(parent)}`, { cwd, input: xml });
-  return { url: document.url, problems: [...warnings, ...missing(xml, fetchDoc(document.document_id))] };
+  const flag = parent === 'my_library' ? '--parent-position my_library' : `--parent-token ${parentToken(parent)}`;
+  const { document, warnings = [] } = lark(`docs +create --as user --doc-format xml --content - ${flag}`, { cwd, input: xml });
+  return { url: document.url, documentId: document.document_id, problems: [...warnings, ...missing(xml, fetchDoc(document.document_id))] };
 }
 
 // 整篇覆盖已有云文档（评论、文档里另加的内容都会丢），同样回读校验

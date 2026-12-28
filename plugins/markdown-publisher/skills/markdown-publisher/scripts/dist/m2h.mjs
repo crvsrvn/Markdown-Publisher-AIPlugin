@@ -213267,12 +213267,12 @@ var $f08dd41ef10b694c$export$2e2bcd8739ae039 = class {
         let max = cmap.nGroups - 1;
         while (min <= max) {
           let mid = min + max >> 1;
-          let group2 = cmap.groups.get(mid);
-          if (codepoint < group2.startCharCode) max = mid - 1;
-          else if (codepoint > group2.endCharCode) min = mid + 1;
+          let group = cmap.groups.get(mid);
+          if (codepoint < group.startCharCode) max = mid - 1;
+          else if (codepoint > group.endCharCode) min = mid + 1;
           else {
-            if (cmap.version === 12) return group2.glyphID + (codepoint - group2.startCharCode);
-            else return group2.glyphID;
+            if (cmap.version === 12) return group.glyphID + (codepoint - group.startCharCode);
+            else return group.glyphID;
           }
         }
         return 0;
@@ -213318,7 +213318,7 @@ var $f08dd41ef10b694c$export$2e2bcd8739ae039 = class {
       case 12:
       case 13: {
         let res = [];
-        for (let group2 of cmap.groups.toArray()) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group2.startCharCode, group2.endCharCode + 1));
+        for (let group of cmap.groups.toArray()) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group.startCharCode, group.endCharCode + 1));
         return res;
       }
       case 14:
@@ -213357,12 +213357,12 @@ var $f08dd41ef10b694c$export$2e2bcd8739ae039 = class {
       }
       case 12: {
         let res = [];
-        for (let group2 of cmap.groups.toArray()) if (gid >= group2.glyphID && gid <= group2.glyphID + (group2.endCharCode - group2.startCharCode)) res.push(group2.startCharCode + (gid - group2.glyphID));
+        for (let group of cmap.groups.toArray()) if (gid >= group.glyphID && gid <= group.glyphID + (group.endCharCode - group.startCharCode)) res.push(group.startCharCode + (gid - group.glyphID));
         return res;
       }
       case 13: {
         let res = [];
-        for (let group2 of cmap.groups.toArray()) if (gid === group2.glyphID) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group2.startCharCode, group2.endCharCode + 1));
+        for (let group of cmap.groups.toArray()) if (gid === group.glyphID) res.push(...(0, $12727730ddfc8bfe$export$d02631cccf789723)(group.startCharCode, group.endCharCode + 1));
         return res;
       }
       default:
@@ -220602,7 +220602,7 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.9.1",
+  version: "3.10.0",
   description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\uFF1B\u5B9A\u7A3F\u540E\u5BFC\u51FA html-style \u98CE\u683C\u7684\u5355\u6587\u4EF6 HTML \u7ED9\u4EBA\u9605\u8BFB\uFF08\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u4E0E\u72B6\u6001\u6807\u7B7E\u3001\u53EF\u7F29\u653E\u5168\u5C4F\u7684 PlantUML \u56FE\u3001\u8868\u683C\u5168\u5C4F\uFF09\uFF0C\u65E0\u5916\u90E8\u4F9D\u8D56\uFF0C\u4E5F\u53EF\u6309\u8981\u6C42\u53D1\u5E03\u4E3A\u98DE\u4E66\u4E91\u6587\u6863\uFF1BAI \u4E0D\u8BFB\u53D6\u4E5F\u4E0D\u4FEE\u6539\u751F\u6210\u7684 HTML\u3002",
   author: {
     name: "Markdown-Publisher contributors"
@@ -221085,11 +221085,10 @@ function docRef(link3) {
   return ref;
 }
 var fetchDoc = (doc) => lark(`docs +fetch --as user --doc ${docRef(doc)}`, {}).document.content;
-function parentFlag(parent) {
-  if (parent === "my_library") return "--parent-position my_library";
+function parentToken(parent) {
   const token = /\/(?:wiki|drive\/folder)\/(\w+)/.exec(parent)?.[1] ?? parent;
   if (!/^\w+$/.test(token)) throw new Error(`--parent \u5E94\u4E3A my_library\uFF0C\u6216\u77E5\u8BC6\u5E93\u8282\u70B9\u3001\u6587\u4EF6\u5939\u7684\u94FE\u63A5 / token\uFF1A${parent}`);
-  return `--parent-token ${token}`;
+  return token;
 }
 var ENTITIES = { "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">", "&amp;": "&" };
 var segments = (xml) => xml.replace(/<whiteboard[\s\S]*?<\/whiteboard>/g, "<>").split(/<[^>]*>/).map((s) => s.replace(/&(?:quot|#39|lt|gt|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, ""));
@@ -221103,8 +221102,9 @@ function missing(sent, received) {
   return problems;
 }
 function publish(xml, { parent, cwd }) {
-  const { document: document2, warnings: warnings2 = [] } = lark(`docs +create --as user --doc-format xml --content - ${parentFlag(parent)}`, { cwd, input: xml });
-  return { url: document2.url, problems: [...warnings2, ...missing(xml, fetchDoc(document2.document_id))] };
+  const flag = parent === "my_library" ? "--parent-position my_library" : `--parent-token ${parentToken(parent)}`;
+  const { document: document2, warnings: warnings2 = [] } = lark(`docs +create --as user --doc-format xml --content - ${flag}`, { cwd, input: xml });
+  return { url: document2.url, documentId: document2.document_id, problems: [...warnings2, ...missing(xml, fetchDoc(document2.document_id))] };
 }
 function overwrite(xml, { doc, cwd }) {
   const { warnings: warnings2 = [] } = lark(`docs +update --as user --doc ${docRef(doc)} --command overwrite --doc-format xml --content -`, { cwd, input: xml });
@@ -221139,13 +221139,11 @@ var KINDS2 = {
 };
 function destination(parent) {
   if (parent === "my_library") return { space: lark("api GET /open-apis/wiki/v2/spaces/my_library --as user").space.space_id, flag: "" };
-  const node = lark(`wiki +node-get --as user --node-token ${wikiToken(parent, "feishuHosting.parent ")}`);
-  return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
+  return wikiDestination(wikiToken(parent, "feishuHosting.parent "));
 }
-function group(node) {
-  if (node.obj_type === "docx") return 0;
-  if (node.obj_type !== "file") return 2;
-  return /\.html?$/i.test(node.title) ? 0 : /\.md$/i.test(node.title) ? 1 : 2;
+function wikiDestination(token) {
+  const node = lark(`wiki +node-get --as user --node-token ${token}`);
+  return { space: node.space_id, parent: node.node_token, flag: `--target-parent-token ${node.node_token}` };
 }
 function children({ space, parent }) {
   const nodes = [];
@@ -221160,14 +221158,18 @@ function children({ space, parent }) {
 }
 function planMoves(nodes, created = []) {
   const isNew = (node) => created.includes(node.node_token);
-  const groups = [[], [], []];
-  for (const node of [...nodes.filter(isNew), ...nodes.filter((node2) => !isNew(node2))]) groups[group(node)].push(node);
-  const [docs, markdown, others] = groups;
+  const nonMarkdown = [], markdown = [];
+  for (const node of [...nodes.filter(isNew), ...nodes.filter((node2) => !isNew(node2))]) {
+    if (node.obj_type === "file" && /\.md$/i.test(node.title)) markdown.push(node);
+    else nonMarkdown.push(node);
+  }
   const ranks = /* @__PURE__ */ new Map();
-  for (let index2 = docs.length - 1; index2 >= 0; index2--) {
-    const node = docs[index2];
-    if (node.obj_type !== "file") continue;
-    const name = node.title.replace(/\.html?$/i, "");
+  for (let index2 = nonMarkdown.length - 1; index2 >= 0; index2--) {
+    const node = nonMarkdown[index2];
+    let name;
+    if (node.obj_type === "docx") name = node.title;
+    else if (node.obj_type === "file" && /\.html?$/i.test(node.title)) name = node.title.replace(/\.html?$/i, "");
+    else continue;
     if (!ranks.has(name)) ranks.set(name, []);
     ranks.get(name).push(index2);
   }
@@ -221178,15 +221180,24 @@ function planMoves(nodes, created = []) {
     if (rank === void 0) unmatched.push(node);
     else matched[rank] = node;
   }
-  const order = [...docs, ...matched.filter(Boolean), ...unmatched, ...others];
+  const order = [...nonMarkdown, ...matched.filter(Boolean), ...unmatched];
   let kept = 0;
   for (const node of nodes) {
     if (node === order[kept]) kept++;
   }
   return order.slice(kept);
 }
-function sortChildren(dest, created) {
-  for (const node of planMoves(children(dest), created)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+function sortChildren(dest, created, nodes = children(dest)) {
+  for (const node of planMoves(nodes, created)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+}
+function sortPublishedDoc(parent, { url, documentId }) {
+  if (parent === "my_library" || parent.includes("/drive/folder/")) return;
+  const dest = wikiDestination(parentToken(parent));
+  const nodes = children(dest);
+  const token = /\/wiki\/(\w+)/.exec(url)?.[1] ?? documentId;
+  const doc = nodes.find((node) => node.obj_type === "docx" && node.node_type !== "shortcut" && (node.node_token === token || node.obj_token === documentId));
+  if (!doc) throw new Error("\u5728\u6307\u5B9A\u77E5\u8BC6\u5E93\u76EE\u5F55\u4E2D\u672A\u627E\u5230\u65B0\u5EFA\u7684\u4E91\u6587\u6863");
+  sortChildren(dest, [doc.node_token], nodes);
 }
 function createIn({ space, flag }, command, path) {
   const { file_token, url } = lark(`${command} --as user --file ${quote(path)}`);
@@ -221652,10 +221663,10 @@ function convert(html, { pumlDir } = {}) {
   const kids = elements(main2);
   for (let i = 0; i < kids.length; i++) {
     if (kids[i].tagName === "ARTICLE") {
-      const group2 = [];
-      while (kids[i]?.tagName === "ARTICLE") group2.push(kids[i++]);
+      const group = [];
+      while (kids[i]?.tagName === "ARTICLE") group.push(kids[i++]);
       i--;
-      out.push(records(group2, ctx));
+      out.push(records(group, ctx));
       continue;
     }
     const lines = block3(kids[i], ctx);
@@ -221903,6 +221914,11 @@ async function main([command, ...args]) {
     else {
       result = publish(xml, { parent, cwd });
       writeLink(input, "feishu-doc", result.url);
+      try {
+        sortPublishedDoc(parent, result);
+      } catch (err) {
+        warnings2.push(`\u77E5\u8BC6\u5E93\u76EE\u5F55\u6392\u5E8F\u5931\u8D25\uFF0C\u4E0D\u5F71\u54CD\u53D1\u5E03\u7ED3\u679C\uFF1A${err.message}`);
+      }
     }
     const { url, problems } = result;
     console.log(`${out ? "\u5DF2\u5BFC\u51FA" : `\u5DF2${replace3 ? "\u8986\u76D6" : "\u53D1\u5E03"}\u201C${title}\u201D`} ${url}\uFF08${kb(xml)}\uFF09`);
