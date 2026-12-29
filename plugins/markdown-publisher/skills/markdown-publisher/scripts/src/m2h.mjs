@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { CONFIG_NAME, loadConfig } from './config.mjs';
 import { renderFeishu } from './feishu.mjs';
-import { hostDocs, sortPublishedDoc } from './feishu-hosting.mjs';
+import { hostDocs, pinPublishedDoc } from './feishu-hosting.mjs';
 import { overwrite, publish } from './lark.mjs';
 import { docRevision, readLink, writeLink } from './links.mjs';
 import { convert } from './migrate.mjs';
@@ -64,7 +64,7 @@ async function main([command, ...args]) {
     try {
       const hosted = hostDocs(outPath, input, feishuHosting);
       console.log(`已${hosted.html.created ? '上传' : '覆盖'}到飞书：HTML ${hosted.html.link}（内嵌 Markdown）`);
-      if (hosted.sortError) console.log(`  提示：知识库目录排序失败，不影响托管结果：${hosted.sortError}`);
+      if (hosted.pinError) console.log(`  提示：知识库节点置顶失败，不影响托管结果：${hosted.pinError}`);
       return console.log(`本地 HTML 已删除${hosted.html.created ? `；新链接已写入 ${input} 末尾` : ''}`);
     } catch (err) {
       throw new Error(`${err.message}\n托管到飞书失败（${CONFIG_NAME} 启用了 feishuHosting），本地 HTML 已保留：${outPath}`);
@@ -89,8 +89,8 @@ async function main([command, ...args]) {
       writeLink(input, 'feishu-doc', result.url, result.revision);
     }
     if (parent) {
-      try { sortPublishedDoc(parent, result); }
-      catch (err) { warnings.push(`知识库目录排序失败，不影响发布结果：${err.message}`); }
+      try { pinPublishedDoc(parent, result); }
+      catch (err) { warnings.push(`知识库节点置顶失败，不影响发布结果：${err.message}`); }
     }
     const { url, problems } = result;
     console.log(`${out ? '已导出' : `已${replace ? '覆盖' : '发布'}“${title}”`} ${url}（${kb(xml)}）`);

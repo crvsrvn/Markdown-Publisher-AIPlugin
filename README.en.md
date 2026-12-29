@@ -7,7 +7,7 @@
     - Offline and hosted HTML contain compressed Markdown and a SHA-256 digest. Feishu cloud docs end with an editing note and one `.source.md` attachment. Review comments and source links before sharing
     - Use `pull` to recover editable Markdown and assets from HTML, a cloud doc or a legacy hosted Markdown link. AI edits only the Markdown, then regenerates the requested outputs
     - Configure `markdown-publisher.json` with `{ "feishuHosting": { "enabled": true, "parent": "my_library" } }`. Then `build` uploads only HTML and removes the local HTML after success. Subsequent builds update `[feishu-html]` in place. Use `--offline` to skip hosting. Existing standalone Markdown files are left untouched
-    - Use `feishu --parent` to create a cloud doc and `feishu --overwrite` to replace `[feishu-doc]` with approval. Both online formats require the official `lark-cli` with user login. Under a wiki node, new outputs come first, existing non-Markdown nodes retain their relative order and legacy Markdown files come last
+    - Use `feishu --parent` to create a cloud doc and `feishu --overwrite` to replace `[feishu-doc]` with approval. Both online formats require the official `lark-cli` with user login. Under a wiki node, new HTML files and cloud docs go first. All other nodes keep their relative order. Overwrites leave the order unchanged
     - Built-in pure-JS PlantUML engine: diagrams in documents are rendered on export, and standalone diagrams can be drawn in replies
 - Requires Node.js 18+
 

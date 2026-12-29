@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Markdown-Publisher 插件市场（Claude Code 版）。",
-    "version": "3.11.2"
+    "version": "3.11.3"
   },
   "plugins": [
     {
       "name": "markdown-publisher",
       "source": "./plugins/markdown-publisher",
       "description": "文档一律用 Markdown 读写。单文件 HTML 内嵌源码，飞书云文档在文末附上源码。用 pull 取回 Markdown 和资源，AI 只读写 Markdown，修改后重新导出。支持右侧大纲、自动序号、提示块、状态标签、PlantUML 图和表格全屏。",
-      "version": "3.11.2",
+      "version": "3.11.3",
       "author": {
         "name": "Markdown-Publisher contributors"
       },

@@ -220606,7 +220606,7 @@ function decodePlantUmlSrc(encoded) {
 // ../../../.claude-plugin/plugin.json
 var plugin_default = {
   name: "markdown-publisher",
-  version: "3.11.2",
+  version: "3.11.3",
   description: "\u6587\u6863\u4E00\u5F8B\u7528 Markdown \u8BFB\u5199\u3002\u5355\u6587\u4EF6 HTML \u5185\u5D4C\u6E90\u7801\uFF0C\u98DE\u4E66\u4E91\u6587\u6863\u5728\u6587\u672B\u9644\u4E0A\u6E90\u7801\u3002\u7528 pull \u53D6\u56DE Markdown \u548C\u8D44\u6E90\uFF0CAI \u53EA\u8BFB\u5199 Markdown\uFF0C\u4FEE\u6539\u540E\u91CD\u65B0\u5BFC\u51FA\u3002\u652F\u6301\u53F3\u4FA7\u5927\u7EB2\u3001\u81EA\u52A8\u5E8F\u53F7\u3001\u63D0\u793A\u5757\u3001\u72B6\u6001\u6807\u7B7E\u3001PlantUML \u56FE\u548C\u8868\u683C\u5168\u5C4F\u3002",
   author: {
     name: "Markdown-Publisher contributors"
@@ -221263,48 +221263,19 @@ function children({ space, parent }) {
   } while (page2);
   return nodes;
 }
-function planMoves(nodes, created = []) {
-  const isNew = (node) => created.includes(node.node_token);
-  const nonMarkdown = [], markdown = [];
-  for (const node of [...nodes.filter(isNew), ...nodes.filter((node2) => !isNew(node2))]) {
-    if (node.obj_type === "file" && /\.md$/i.test(node.title)) markdown.push(node);
-    else nonMarkdown.push(node);
-  }
-  const ranks = /* @__PURE__ */ new Map();
-  for (let index2 = nonMarkdown.length - 1; index2 >= 0; index2--) {
-    const node = nonMarkdown[index2];
-    let name;
-    if (node.obj_type === "docx") name = node.title;
-    else if (node.obj_type === "file" && /\.html?$/i.test(node.title)) name = node.title.replace(/\.html?$/i, "");
-    else continue;
-    if (!ranks.has(name)) ranks.set(name, []);
-    ranks.get(name).push(index2);
-  }
-  const matched = [];
-  const unmatched = [];
-  for (const node of markdown) {
-    const rank = ranks.get(node.title.replace(/\.md$/i, ""))?.pop();
-    if (rank === void 0) unmatched.push(node);
-    else matched[rank] = node;
-  }
-  const order = [...nonMarkdown, ...matched.filter(Boolean), ...unmatched];
-  let kept = 0;
-  for (const node of nodes) {
-    if (node === order[kept]) kept++;
-  }
-  return order.slice(kept);
-}
-function sortChildren(dest, created, nodes = children(dest)) {
-  for (const node of planMoves(nodes, created)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
-}
-function sortPublishedDoc(parent, { url, documentId }) {
-  if (parent === "my_library" || parent.includes("/drive/folder/")) return;
-  const dest = wikiDestination(parentToken(parent));
+function putFirst(dest, matches2) {
   const nodes = children(dest);
-  const token = /\/wiki\/(\w+)/.exec(url)?.[1] ?? documentId;
-  const doc = nodes.find((node) => node.obj_type === "docx" && node.node_type !== "shortcut" && (node.node_token === token || node.obj_token === documentId));
-  if (!doc) throw new Error("\u5728\u6307\u5B9A\u77E5\u8BC6\u5E93\u76EE\u5F55\u4E2D\u672A\u627E\u5230\u65B0\u5EFA\u7684\u4E91\u6587\u6863");
-  sortChildren(dest, [doc.node_token], nodes);
+  const index2 = nodes.findIndex(matches2);
+  if (index2 < 0) throw new Error("\u5728\u6307\u5B9A\u77E5\u8BC6\u5E93\u76EE\u5F55\u4E2D\u672A\u627E\u5230\u65B0\u5EFA\u7684\u8282\u70B9");
+  if (index2 === 0) return;
+  for (const node of nodes) {
+    if (node !== nodes[index2]) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+  }
+}
+function pinPublishedDoc(parent, { url, documentId }) {
+  if (parent === "my_library" || parent.includes("/drive/folder/")) return;
+  const token = /\/wiki\/(\w+)/.exec(url)?.[1];
+  putFirst(wikiDestination(parentToken(parent)), (node) => node.obj_type === "docx" && node.node_type !== "shortcut" && (token && node.node_token === token || documentId && node.obj_token === documentId));
 }
 function createIn({ space, flag }, path) {
   const { file_token, url } = lark(`drive +upload --as user --file ${quote(path)}`);
@@ -221346,16 +221317,16 @@ function hostDocs(htmlPath, mdPath, { parent }) {
   const dest = () => target ??= destination(parent);
   const html = syncHtml(htmlPath, mdPath, dest);
   rmSync2(htmlPath);
-  let sortError = null;
-  if (parent !== "my_library") {
-    const created = html.created ? [wikiToken(html.link, "")] : [];
+  let pinError = null;
+  if (html.created && parent !== "my_library") {
     try {
-      sortChildren(dest(), created);
+      const token = wikiToken(html.link, "");
+      putFirst(dest(), (node) => node.node_token === token);
     } catch (err) {
-      sortError = err.message;
+      pinError = err.message;
     }
   }
-  return { html, sortError };
+  return { html, pinError };
 }
 
 // src/migrate.mjs
@@ -222052,7 +222023,7 @@ async function main([command, ...args]) {
     try {
       const hosted = hostDocs(outPath, input, feishuHosting);
       console.log(`\u5DF2${hosted.html.created ? "\u4E0A\u4F20" : "\u8986\u76D6"}\u5230\u98DE\u4E66\uFF1AHTML ${hosted.html.link}\uFF08\u5185\u5D4C Markdown\uFF09`);
-      if (hosted.sortError) console.log(`  \u63D0\u793A\uFF1A\u77E5\u8BC6\u5E93\u76EE\u5F55\u6392\u5E8F\u5931\u8D25\uFF0C\u4E0D\u5F71\u54CD\u6258\u7BA1\u7ED3\u679C\uFF1A${hosted.sortError}`);
+      if (hosted.pinError) console.log(`  \u63D0\u793A\uFF1A\u77E5\u8BC6\u5E93\u8282\u70B9\u7F6E\u9876\u5931\u8D25\uFF0C\u4E0D\u5F71\u54CD\u6258\u7BA1\u7ED3\u679C\uFF1A${hosted.pinError}`);
       return console.log(`\u672C\u5730 HTML \u5DF2\u5220\u9664${hosted.html.created ? `\uFF1B\u65B0\u94FE\u63A5\u5DF2\u5199\u5165 ${input} \u672B\u5C3E` : ""}`);
     } catch (err) {
       throw new Error(`${err.message}
@@ -222079,9 +222050,9 @@ async function main([command, ...args]) {
     }
     if (parent) {
       try {
-        sortPublishedDoc(parent, result);
+        pinPublishedDoc(parent, result);
       } catch (err) {
-        warnings2.push(`\u77E5\u8BC6\u5E93\u76EE\u5F55\u6392\u5E8F\u5931\u8D25\uFF0C\u4E0D\u5F71\u54CD\u53D1\u5E03\u7ED3\u679C\uFF1A${err.message}`);
+        warnings2.push(`\u77E5\u8BC6\u5E93\u8282\u70B9\u7F6E\u9876\u5931\u8D25\uFF0C\u4E0D\u5F71\u54CD\u53D1\u5E03\u7ED3\u679C\uFF1A${err.message}`);
       }
     }
     const { url, problems } = result;

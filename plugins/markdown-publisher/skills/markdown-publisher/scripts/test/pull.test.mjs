@@ -61,6 +61,7 @@ function fakeLark(cmd, opts) {
   calls.push(cmd);
   if (cmd.includes('wiki +node-get')) {
     const key = cmd.split(' ').pop();
+    if (key === 'parent') return ok({ space_id: 'space', node_token: key });
     return ok({ obj_type: key === 'doc' ? 'docx' : 'file', title: key === 'legacy' ? 'sample.md' : 'sample.html', obj_token: key });
   }
   if (cmd.includes('drive +download') || cmd.includes('docs +media-download')) {
@@ -80,6 +81,9 @@ function fakeLark(cmd, opts) {
     return ok({});
   }
   if (cmd.includes('docs +create')) return ok({ document: { url, document_id: 'doc' } });
+  if (cmd.includes('spaces/space/nodes')) {
+    return ok({ items: [{ node_token: 'md', obj_type: 'file', title: 'sample.md' }, { node_token: 'html' }] });
+  }
   if (cmd.includes('spaces/my_library')) return ok({ space: { space_id: 'root' } });
   if (cmd.includes('drive +upload')) return ok({ file_token: 'file', url: host + '/file/file' });
   if (cmd.includes('wiki +move')) return ok({ wiki_token: 'html' });
@@ -138,6 +142,20 @@ try {
   assert.equal(readLink(readFileSync(target('local'), 'utf8'), 'feishu-html'), host + '/wiki/html');
   assert.ok(!calls.some(cmd => cmd.includes('markdown +')));
   assert.equal(calls.filter(cmd => cmd.includes('drive +upload')).length, 1);
+  const config = { parent: host + '/wiki/parent' };
+  writeFileSync(target('local'), source);
+  writeFileSync(page, published);
+  assert.equal(hostDocs(page, target('local'), config).pinError, null);
+  assert.deepEqual(calls.filter(cmd => cmd.includes('wiki +move') && cmd.includes('--node-token')),
+    ['lark-cli wiki +move --as user --node-token md --target-parent-token parent']);
+
+  // 原位覆盖 HTML 只查询文件并上传，不读取父目录或移动节点。
+  calls.length = 0;
+  writeFileSync(page, published);
+  assert.equal(hostDocs(page, target('local'), config).html.created, false);
+  assert.equal(calls.length, 2);
+  assert.match(calls[0], /wiki \+node-get .*--node-token html$/);
+  assert.match(calls[1], /drive \+upload .*--file-token html$/);
   console.log('离线、托管 HTML、飞书文档附件与旧版源码往返：通过');
 } finally {
   child.spawnSync = originalSpawn;

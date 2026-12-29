@@ -7,7 +7,7 @@
     - 离线和在线 HTML 都内嵌压缩的 Markdown 源码和 SHA-256 摘要。飞书云文档末尾有 AI 编辑说明和一份 `.source.md` 附件。分享前请检查源码里的注释和链接
     - 本地没有源文件时，用 `pull` 从 HTML、云文档或旧版独立 Markdown 链接取回源码和资源。AI 只读写 Markdown，修改后重新导出
     - 工程中配置 `markdown-publisher.json` 为 `{ "feishuHosting": { "enabled": true, "parent": "my_library" } }`，`build` 会只上传 HTML，成功后移除本地 HTML。后续按 `[feishu-html]` 原位更新，`--offline` 跳过上传。旧的独立 Markdown 不会自动删除
-    - 用 `feishu --parent` 新建云文档，`feishu --overwrite` 按 `[feishu-doc]` 更新（需用户同意）。两种在线发布均使用已登录的官方 `lark-cli`。父级为知识库节点时，新成品置顶，其他非 Markdown 节点保留相对顺序，旧 Markdown 排在最后
+    - 用 `feishu --parent` 新建云文档，`feishu --overwrite` 按 `[feishu-doc]` 更新（需用户同意）。两种在线发布均使用已登录的官方 `lark-cli`。父级为知识库节点时，仅新建的 HTML 或云文档置顶，其余节点保持原有相对顺序，覆盖时不调整目录
     - 内置纯 JS 的 PlantUML 引擎：文档里的图导出时渲染，回答里也能单独画图
 - 需要 Node.js 18+
 

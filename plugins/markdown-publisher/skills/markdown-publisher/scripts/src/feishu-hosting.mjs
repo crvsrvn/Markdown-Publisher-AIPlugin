@@ -27,55 +27,23 @@ function children({ space, parent }) {
   return nodes;
 }
 
-// 新成品置顶，其余非 .md 节点保持手动顺序。.md 统一在下，按同名 HTML 或云文档的出现次序配对。
-export function planMoves(nodes, created = []) {
-  const isNew = node => created.includes(node.node_token);
-  const nonMarkdown = [], markdown = [];
-  for (const node of [...nodes.filter(isNew), ...nodes.filter(node => !isNew(node))]) {
-    if (node.obj_type === 'file' && /\.md$/i.test(node.title)) markdown.push(node);
-    else nonMarkdown.push(node);
-  }
-  const ranks = new Map();
-  for (let index = nonMarkdown.length - 1; index >= 0; index--) {
-    const node = nonMarkdown[index];
-    let name;
-    if (node.obj_type === 'docx') name = node.title;
-    else if (node.obj_type === 'file' && /\.html?$/i.test(node.title)) name = node.title.replace(/\.html?$/i, '');
-    else continue;
-    if (!ranks.has(name)) ranks.set(name, []);
-    ranks.get(name).push(index);
-  }
-  const matched = [];
-  const unmatched = [];
-  for (const node of markdown) {
-    const rank = ranks.get(node.title.replace(/\.md$/i, ''))?.pop();
-    if (rank === undefined) unmatched.push(node);
-    else matched[rank] = node;
-  }
-  const order = [...nonMarkdown, ...matched.filter(Boolean), ...unmatched];
-
-  // 只能移到末尾，未移动的节点必然构成目标前缀。在原序列中贪心匹配最长的这种子序列，剩余节点各移一次即最少。
-  let kept = 0;
-  for (const node of nodes) {
-    if (node === order[kept]) kept++;
-  }
-  return order.slice(kept);
-}
-
-function sortChildren(dest, created, nodes = children(dest)) {
-  for (const node of planMoves(nodes, created)) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
-}
-
-// 新建云文档的链接可能是 /wiki/ 或 /docx/。只在指定父级中按节点或文档标识定位，避免同名误排。
-export function sortPublishedDoc(parent, { url, documentId }) {
-  if (parent === 'my_library' || parent.includes('/drive/folder/')) return;
-  const dest = wikiDestination(parentToken(parent));
+// 飞书只能把节点移到末尾。新节点不在首位时，按原顺序依次移尾其余节点。
+function putFirst(dest, matches) {
   const nodes = children(dest);
-  const token = /\/wiki\/(\w+)/.exec(url)?.[1] ?? documentId;
-  const doc = nodes.find(node => node.obj_type === 'docx' && node.node_type !== 'shortcut' &&
-    (node.node_token === token || node.obj_token === documentId));
-  if (!doc) throw new Error('在指定知识库目录中未找到新建的云文档');
-  sortChildren(dest, [doc.node_token], nodes);
+  const index = nodes.findIndex(matches);
+  if (index < 0) throw new Error('在指定知识库目录中未找到新建的节点');
+  if (index === 0) return;
+  for (const node of nodes) {
+    if (node !== nodes[index]) lark(`wiki +move --as user --node-token ${node.node_token} ${dest.flag}`);
+  }
+}
+
+// 新建云文档的链接可能是 /wiki/ 或 /docx/，按标识排除同名文档和快捷方式。
+export function pinPublishedDoc(parent, { url, documentId }) {
+  if (parent === 'my_library' || parent.includes('/drive/folder/')) return;
+  const token = /\/wiki\/(\w+)/.exec(url)?.[1];
+  putFirst(wikiDestination(parentToken(parent)), node => node.obj_type === 'docx' && node.node_type !== 'shortcut' &&
+    ((token && node.node_token === token) || (documentId && node.obj_token === documentId)));
 }
 
 // 先上传到云空间根目录，再移入知识库
@@ -122,11 +90,12 @@ export function hostDocs(htmlPath, mdPath, { parent }) {
   const dest = () => (target ??= destination(parent));
   const html = syncHtml(htmlPath, mdPath, dest);
   rmSync(htmlPath);
-  // 个人文档库根目录里还有用户自己的文档，不整理；排序只影响观感，失败不算托管失败
-  let sortError = null;
-  if (parent !== 'my_library') {
-    const created = html.created ? [wikiToken(html.link, '')] : [];
-    try { sortChildren(dest(), created); } catch (err) { sortError = err.message; }
+  let pinError = null;
+  if (html.created && parent !== 'my_library') {
+    try {
+      const token = wikiToken(html.link, '');
+      putFirst(dest(), node => node.node_token === token);
+    } catch (err) { pinError = err.message; }
   }
-  return { html, sortError };
+  return { html, pinError };
 }
